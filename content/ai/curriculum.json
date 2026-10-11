@@ -1,0 +1,46 @@
+{
+  "phases": [
+    {
+      "title": "Python Foundations",
+      "description": "Learn to program in Python, then pick up the libraries every AI engineer uses daily: NumPy, pandas and matplotlib.",
+      "modules": [
+        { "folder": "01-python", "title": "Python Fundamentals", "icon": "🐍", "description": "Variables, control flow, functions, data structures, classes, files and errors. Everything after this is built in Python." },
+        { "folder": "02-data-python", "title": "Python for Data", "icon": "📊", "description": "Fast arrays with NumPy, tables with pandas, and charts with matplotlib." }
+      ]
+    },
+    {
+      "title": "Math for AI",
+      "description": "Just the math machine learning actually uses, taught with code. Every formula comes with a few lines of NumPy you can run.",
+      "modules": [
+        { "folder": "03-linear-algebra", "title": "Linear Algebra", "icon": "📐", "description": "Vectors, matrices, dot products and transformations: the language data and neural networks are written in." },
+        { "folder": "04-calculus", "title": "Calculus & Optimization", "icon": "📉", "description": "Derivatives, gradients and the chain rule, leading to gradient descent: how every model learns." },
+        { "folder": "05-probability", "title": "Probability & Statistics", "icon": "🎲", "description": "Uncertainty, distributions, Bayes' rule and estimation. How to reason about noisy data." }
+      ]
+    },
+    {
+      "title": "Machine Learning",
+      "description": "Teach computers from examples. Build the core algorithms from scratch, then use scikit-learn like a professional.",
+      "modules": [
+        { "folder": "06-ml-fundamentals", "title": "ML Fundamentals", "icon": "🤖", "description": "The ML workflow, linear and logistic regression, overfitting, and evaluating models honestly." },
+        { "folder": "07-classic-ml", "title": "Classic ML Algorithms", "icon": "🌳", "description": "Nearest neighbours, trees, random forests, gradient boosting, clustering, PCA and production-ready pipelines." }
+      ]
+    },
+    {
+      "title": "Deep Learning",
+      "description": "Build a neural network from nothing but NumPy, then use PyTorch to train CNNs and transformers.",
+      "modules": [
+        { "folder": "08-neural-networks", "title": "Neural Networks from Scratch", "icon": "🧠", "description": "Neurons, activations, forward passes and backpropagation, implemented by hand so nothing is magic." },
+        { "folder": "09-pytorch", "title": "Deep Learning with PyTorch", "icon": "🔥", "description": "Tensors, autograd, training loops, convolutional networks and the tricks that make training work." },
+        { "folder": "10-transformers", "title": "Transformers & NLP", "icon": "🔤", "description": "Tokens, embeddings and attention, up to the transformer architecture behind every modern LLM." }
+      ]
+    },
+    {
+      "title": "AI Engineering",
+      "description": "Build real products on top of large language models, then evaluate, deploy and monitor what you ship.",
+      "modules": [
+        { "folder": "11-llm-engineering", "title": "LLMs & AI Engineering", "icon": "💬", "description": "How LLMs work, prompting, calling model APIs, embeddings and RAG, tool use and agents, and evaluating LLM apps." },
+        { "folder": "12-shipping-ai", "title": "Shipping AI", "icon": "🚀", "description": "Reproducible experiments, serving models behind an API, monitoring, responsible AI, and your path forward." }
+      ]
+    }
+  ]
+}

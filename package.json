@@ -1,0 +1,15 @@
+{
+  "name": "pathways",
+  "version": "1.0.0",
+  "description": "Two self-paced programs in one site: WebDev Path (zero to full-stack web developer) and Gradient (zero to AI engineer).",
+  "private": true,
+  "scripts": {
+    "build": "node build.js",
+    "watch": "node build.js --watch",
+    "serve": "node serve.js",
+    "start": "node build.js && node serve.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

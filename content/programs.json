@@ -1,0 +1,85 @@
+{
+  "programs": [
+    {
+      "id": "web",
+      "folder": "web",
+      "name": "WebDev Path",
+      "track": "Web Development",
+      "icon": "🌐",
+      "tagline": "From your first HTML tag to deployed full‑stack apps.",
+      "picker_prompt": "$ start --from zero",
+      "math": false,
+      "home": {
+        "prompt": "<span>~/webdev-path</span> $ start --from zero",
+        "title": "From your first <code>&lt;h1&gt;</code><br>to a <em>deployed</em> full&#8209;stack app.",
+        "lead": "One path through HTML, CSS, JavaScript, Git, Node.js, Express, databases, auth, React and deployment. Live playgrounds, quizzes and a real project at every step.",
+        "loop_sub": "The same four-step loop working developers use every day.",
+        "loop": [
+          [
+            "📖",
+            "Learn",
+            "Short lessons that explain one idea at a time, with plain-English examples."
+          ],
+          [
+            "⌨️",
+            "Practice",
+            "Edit live code right in the lesson and see the result instantly, then do the exercises."
+          ],
+          [
+            "🧠",
+            "Check",
+            "Quick quizzes show what stuck and what's worth a second read."
+          ],
+          [
+            "🛠️",
+            "Build",
+            "Each module ends with a project you build on your own computer for your portfolio."
+          ]
+        ],
+        "footer": "learn → practice → check → build ↻"
+      },
+      "sandbox": "web"
+    },
+    {
+      "id": "ai",
+      "folder": "ai",
+      "name": "Gradient",
+      "track": "AI Engineering",
+      "icon": "🧠",
+      "tagline": "From your first line of Python to shipping AI products.",
+      "picker_prompt": ">>> import gradient",
+      "math": true,
+      "home": {
+        "prompt": "<span>&gt;&gt;&gt;</span> import gradient",
+        "title": "From <code>print()</code><br>to <em>production</em> AI.",
+        "lead": "Learn AI engineering from scratch: Python and its data libraries, the math that makes models work, machine learning, deep learning, transformers and LLM apps. Every lesson runs real Python in your browser.",
+        "loop_sub": "The same loop you'll use to train models: learn, try, measure, improve.",
+        "loop": [
+          [
+            "📖",
+            "Learn",
+            "Short lessons that explain one idea at a time, with intuition before formulas."
+          ],
+          [
+            "🐍",
+            "Run",
+            "Edit and run real Python, NumPy and scikit-learn right in the lesson. No install needed."
+          ],
+          [
+            "🧠",
+            "Check",
+            "Quick quizzes show what stuck and what's worth a second read."
+          ],
+          [
+            "🛠️",
+            "Build",
+            "Each module ends with a project you build on your own machine and push to GitHub."
+          ]
+        ],
+        "signature": "loss",
+        "footer": "for epoch in course: learn() · run() · check() · build()"
+      },
+      "sandbox": "python"
+    }
+  ]
+}

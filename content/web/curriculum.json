@@ -1,0 +1,47 @@
+{
+  "phases": [
+    {
+      "title": "Web Foundations",
+      "description": "How the web works, your tools, and the two languages every web page is made of: HTML and CSS.",
+      "modules": [
+        { "folder": "01-foundations", "title": "Getting Started", "icon": "🧭", "description": "How the web works, setting up your editor and browser, and using the terminal." },
+        { "folder": "02-html", "title": "HTML", "icon": "🧱", "description": "Structure content with elements, links, images, tables, forms and semantic, accessible markup." },
+        { "folder": "03-css", "title": "CSS", "icon": "🎨", "description": "Style pages with selectors, the box model, Flexbox, Grid, responsive design and animation." }
+      ]
+    },
+    {
+      "title": "JavaScript & the Browser",
+      "description": "Learn to program. Make pages interactive, then pick up the modern JavaScript you'll use everywhere else.",
+      "modules": [
+        { "folder": "04-javascript", "title": "JavaScript Fundamentals", "icon": "⚡", "description": "Variables, types, conditions, functions, arrays, loops and objects. Real programming starts here." },
+        { "folder": "05-dom", "title": "The DOM & Interactivity", "icon": "🖱️", "description": "Select and change page elements, handle events and forms, and save data in the browser." },
+        { "folder": "06-advanced-js", "title": "Modern & Async JavaScript", "icon": "🚀", "description": "ES6+ syntax, closures, classes, promises, async/await, fetch, modules and error handling." }
+      ]
+    },
+    {
+      "title": "Developer Workflow",
+      "description": "Version control and collaboration. These are the habits every team expects.",
+      "modules": [
+        { "folder": "07-git", "title": "Git & GitHub", "icon": "🌿", "description": "Track changes, use branches, collaborate on GitHub and publish a site for free." }
+      ]
+    },
+    {
+      "title": "Back-End Development",
+      "description": "Run JavaScript on the server, build APIs, store data in a database, and secure it with authentication.",
+      "modules": [
+        { "folder": "08-node", "title": "Node.js", "icon": "🟢", "description": "Run JS outside the browser: modules, npm, the file system and your first HTTP server." },
+        { "folder": "09-express", "title": "Express & REST APIs", "icon": "🛣️", "description": "Build REST APIs with routing, middleware, validation and proper error handling." },
+        { "folder": "10-databases", "title": "Databases & SQL", "icon": "🗄️", "description": "Model data, write SQL, and connect your API to a real database." },
+        { "folder": "11-auth", "title": "Authentication & Security", "icon": "🔐", "description": "Password hashing, sessions vs JWTs, protecting routes, and common web vulnerabilities." }
+      ]
+    },
+    {
+      "title": "Front-End Frameworks & Shipping",
+      "description": "Build modern UIs with React, connect them to your API, test, and deploy to the internet.",
+      "modules": [
+        { "folder": "12-react", "title": "React", "icon": "⚛️", "description": "Components, props, state, effects, forms and routing. The most widely used UI library." },
+        { "folder": "13-fullstack", "title": "Full Stack & Deployment", "icon": "🌍", "description": "Wire front end to back end, write tests, deploy, and plan your next steps as a developer." }
+      ]
+    }
+  ]
+}
