@@ -27,11 +27,14 @@
 
   // ---------- state ----------
   // Progress is kept separately for each program: state.p[programId] = { done, tasks, notes, quiz, code, last }
+  // owner is the account this browser's progress belongs to (null when signed out), and updatedAt the time
+  // of the last change, used to decide which copy wins when syncing with the account.
   const STORE_KEY = 'learning-hub:v1';
   const LEGACY_KEYS = { web: 'webdev-path:v1', ai: 'gradient-ai:v1' };   // the standalone sites' storage
   const PROGRAMS = ALL.programs;
   const progDefaults = () => ({ done: {}, tasks: {}, notes: {}, quiz: {}, code: {}, last: null });
-  const defaults = () => ({ theme: null, p: Object.fromEntries(PROGRAMS.map((id) => [id, progDefaults()])) });
+  const defaults = () => ({ theme: null, owner: null, updatedAt: 0, p: Object.fromEntries(PROGRAMS.map((id) => [id, progDefaults()])) });
+  let user = null;     // the signed-in account, if any (see "accounts" below)
   let state = defaults();
   let imported = false;
   try {
@@ -51,10 +54,13 @@
   } catch { /* private mode */ }
   for (const id of PROGRAMS) state.p[id] = { ...progDefaults(), ...state.p[id] };
   let saveTimer;
-  function save(now) {
+  // touch = false stores the state without counting it as a new change (used when adopting the account's copy).
+  function save(now, touch = true) {
+    if (touch) state.updatedAt = Date.now();
     clearTimeout(saveTimer);
     const write = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch { /* ignore */ } };
     if (now) write(); else saveTimer = setTimeout(write, 250);
+    if (touch) schedulePush();
   }
   if (imported) save(true);
   if (state.theme) document.documentElement.dataset.theme = state.theme;   // the pre-paint script can't see imported settings
@@ -131,6 +137,307 @@
     state.theme = next;
     save(true);
   });
+
+  // ---------- accounts: optional sign-in that keeps progress in sync across devices ----------
+  // Signed out, everything stays in localStorage as before. Signed in, each change is also pushed to the
+  // user's row in Supabase (table "progress"; row level security limits everyone to their own row).
+  // On sign-in, this browser's anonymous progress is merged into the account; after that, the newer copy wins.
+  const CFG = window.PATHWAYS_CONFIG || {};
+  const sb = CFG.supabaseUrl && CFG.supabaseKey && window.supabase
+    ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { flowType: 'pkce' } })
+    : null;
+  const RETURN_KEY = 'learning-hub:return';       // the page to come back to after signing in with Google
+  let pulled = false;       // the account's copy has been loaded; pushes wait for this so they can't clobber it
+  let pendingPush = false;  // a change arrived before that, so push once it's loaded
+  let pushTimer, retryTimer, signingOut = false;
+  let syncStatus = 'synced';
+  const SYNC_TEXT = { saving: 'Saving…', synced: 'All changes saved', error: 'Couldn\'t sync. Retrying soon.' };
+
+  function setSync(s) {
+    syncStatus = s;
+    const el = $('#account-sync');
+    if (el) { el.textContent = SYNC_TEXT[s]; el.dataset.state = s; }
+    $('#account')?.setAttribute('data-sync', s);
+  }
+
+  function schedulePush() {
+    if (!user) return;
+    if (!pulled) { pendingPush = true; return; }
+    clearTimeout(pushTimer);
+    setSync('saving');
+    pushTimer = setTimeout(pushProgress, 1200);
+  }
+
+  async function pushProgress() {
+    clearTimeout(pushTimer);
+    clearTimeout(retryTimer);
+    pushTimer = null;
+    if (!user) return;
+    setSync('saving');
+    const { error } = await sb.from('progress').upsert({
+      user_id: user.id,
+      data: { p: state.p },                     // the theme stays per device
+      updated_at: new Date(state.updatedAt || Date.now()).toISOString(),
+    });
+    if (error) { setSync('error'); retryTimer = setTimeout(pushProgress, 20000); }
+    else setSync('synced');
+  }
+
+  // Union of two copies of progress; where both have a value, the local one wins.
+  function mergeProgress(local, remote) {
+    const nested = (a, b) => { const o = { ...a }; for (const k in b) o[k] = { ...a[k], ...b[k] }; return o; };
+    return Object.fromEntries(PROGRAMS.map((id) => {
+      const r = { ...progDefaults(), ...remote[id] }, l = { ...progDefaults(), ...local[id] };
+      return [id, {
+        done: { ...r.done, ...l.done },
+        tasks: nested(r.tasks, l.tasks),
+        quiz: nested(r.quiz, l.quiz),
+        notes: { ...r.notes, ...l.notes },
+        code: { ...r.code, ...l.code },
+        last: l.last || r.last,
+      }];
+    }));
+  }
+
+  // Bring this browser and the account into agreement. Returns true if the local progress changed.
+  async function pullProgress() {
+    const { data, error } = await sb.from('progress').select('data, updated_at').eq('user_id', user.id).maybeSingle();
+    if (error) { setSync('error'); return false; }
+    const remoteAt = data ? Date.parse(data.updated_at) || 0 : 0;
+    const remoteP = data?.data?.p || {};
+    let changed = false;
+    if (!data) {                                          // a new account: it starts with what this browser has
+      if (state.owner && state.owner !== user.id) { state.p = defaults().p; changed = true; }
+      state.owner = user.id;
+      save(true);
+    } else if (!state.owner) {                            // anonymous progress in this browser joins the account
+      state.p = mergeProgress(state.p, remoteP);
+      state.owner = user.id;
+      changed = true;
+      save(true);
+    } else if (state.owner !== user.id || remoteAt > (state.updatedAt || 0)) {   // the account's copy is newer
+      state.p = remoteP;
+      state.owner = user.id;
+      state.updatedAt = remoteAt;
+      changed = true;
+      save(true, false);
+    } else if (remoteAt < state.updatedAt) {              // this browser has changes the account hasn't seen
+      schedulePush();
+    }
+    for (const id of PROGRAMS) state.p[id] = { ...progDefaults(), ...state.p[id] };
+    if (changed) useProgram(prog);
+    return changed;
+  }
+
+  async function onAuth(event, session) {
+    const before = user;
+    user = session?.user || null;
+    if (location.search && /[?&](code|error)=/.test(location.search)) {
+      const err = new URLSearchParams(location.search).get('error_description');
+      if (err) toast(err);
+      history.replaceState(null, '', location.pathname + location.hash);
+    }
+    if (event === 'PASSWORD_RECOVERY') openAuth('newpass');
+
+    if (user && before?.id !== user.id) {
+      pulled = false;
+      pendingPush = false;
+      const changed = await pullProgress();
+      pulled = true;
+      if (pendingPush) { pendingPush = false; schedulePush(); }
+      const back = sessionStorage.getItem(RETURN_KEY);
+      sessionStorage.removeItem(RETURN_KEY);
+      if (back && back !== location.hash) location.hash = back;     // the router re-renders
+      else if (changed) route();
+      if (event === 'SIGNED_IN') toast(`Signed in as ${user.email}`);
+    } else if (!user) {
+      sessionStorage.removeItem(RETURN_KEY);              // a Google sign-in that was cancelled
+    }
+    if (!user && before) {
+      pulled = false;
+      clearTimeout(pushTimer);
+      clearTimeout(retryTimer);
+      if (signingOut) {
+        // Clear this browser's copy so the next person on a shared computer starts fresh.
+        signingOut = false;
+        state = { ...defaults(), theme: state.theme };
+        save(true, false);
+        useProgram(prog);
+        route();
+        toast('Signed out. Your progress is saved in your account.');
+      }
+    }
+    renderAccount();
+    if (before?.id !== user?.id && prog && /\/progress$/.test(location.hash)) renderProgress();   // its "Your data" card changes
+  }
+
+  if (sb) {
+    // Supabase recommends not calling its client inside this callback, so the work runs just after it.
+    sb.auth.onAuthStateChange((event, session) => setTimeout(() => onAuth(event, session), 0));
+    document.addEventListener('visibilitychange', async () => {
+      if (!user || !pulled) return;
+      if (document.visibilityState === 'hidden') { if (pushTimer) pushProgress(); }
+      else if (!pushTimer && await pullProgress()) route();   // another device may have moved on
+    });
+    window.addEventListener('online', () => { if (user && syncStatus === 'error') pushProgress(); });
+  }
+
+  // The account button in the top bar, and its menu
+  const accountEl = $('#account');
+  function renderAccount() {
+    if (!sb) return;
+    accountEl.hidden = false;
+    if (!user) {
+      accountEl.innerHTML = `<button type="button" class="btn btn-sm signin-btn" id="signin-btn">Sign in</button>`;
+      $('#signin-btn').addEventListener('click', () => openAuth('signin'));
+      return;
+    }
+    const name = user.user_metadata?.full_name || user.email;
+    const pic = user.user_metadata?.avatar_url;
+    accountEl.innerHTML = `
+      <button type="button" class="avatar-btn" id="avatar-btn" aria-haspopup="true" aria-expanded="false" title="${esc(name)}">
+        ${pic ? `<img src="${esc(pic)}" alt="" referrerpolicy="no-referrer">` : `<span>${esc((name[0] || '?').toUpperCase())}</span>`}
+        <i class="sync-dot" aria-hidden="true"></i>
+      </button>
+      <div class="account-menu" id="account-menu" hidden>
+        <p class="account-name">${esc(name)}</p>
+        ${name !== user.email ? `<p class="account-email">${esc(user.email)}</p>` : ''}
+        <p class="account-sync" id="account-sync" data-state="${syncStatus}">${SYNC_TEXT[syncStatus]}</p>
+        <button type="button" class="btn btn-sm" id="signout-btn">Sign out</button>
+      </div>`;
+    accountEl.dataset.sync = syncStatus;
+    const btn = $('#avatar-btn'), menu = $('#account-menu');
+    btn.addEventListener('click', () => {
+      menu.hidden = !menu.hidden;
+      btn.setAttribute('aria-expanded', String(!menu.hidden));
+    });
+    $('#signout-btn').addEventListener('click', async () => {
+      const b = $('#signout-btn');
+      b.disabled = true;
+      if (pushTimer || syncStatus === 'error') await pushProgress();
+      if (syncStatus === 'error' && !confirm('Your latest changes haven\'t reached your account yet. Sign out anyway and lose them?')) { b.disabled = false; return; }
+      signingOut = true;
+      const { error } = await sb.auth.signOut();
+      if (error) { signingOut = false; b.disabled = false; toast(error.message); }
+    });
+  }
+
+  function closeAccountMenu() {
+    const menu = $('#account-menu');
+    if (menu && !menu.hidden) { menu.hidden = true; $('#avatar-btn').setAttribute('aria-expanded', 'false'); }
+  }
+  document.addEventListener('click', (e) => { if (!e.target.closest('#account')) closeAccountMenu(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAccountMenu(); });
+
+  // The sign-in dialog: one form that switches between signing in, signing up, and resetting a password.
+  const AUTH_MODES = {
+    signin: { title: 'Sign in', sub: 'Keep your progress, notes and code on every device.', submit: 'Sign in', password: 'current-password', google: true },
+    signup: { title: 'Create your account', sub: 'Free. Your progress in this browser comes with you.', submit: 'Create account', password: 'new-password', google: true },
+    reset: { title: 'Reset your password', sub: 'We\'ll email you a link to choose a new one.', submit: 'Send reset link', password: null, google: false },
+    newpass: { title: 'Choose a new password', sub: 'At least 8 characters.', submit: 'Save password', password: 'new-password', google: false, noEmail: true },
+  };
+  let authDialog, authMode;
+  function openAuth(mode) {
+    if (!sb) return;
+    if (!authDialog) {
+      authDialog = document.createElement('dialog');
+      authDialog.className = 'auth-dialog';
+      authDialog.setAttribute('aria-labelledby', 'auth-title');
+      authDialog.innerHTML = `
+        <button type="button" class="icon-btn auth-close" aria-label="Close">✕</button>
+        <h2 id="auth-title"></h2>
+        <p class="auth-sub"></p>
+        <div class="auth-google-wrap">
+          <button type="button" class="btn btn-lg auth-google">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.8 0-5.2-1.9-6.1-4.5H2.2v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.9 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.2a11 11 0 0 0 0 9.9l3.7-2.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3 .6 4.1 1.6l3.1-3.1A11 11 0 0 0 2.2 7.1l3.7 2.8C6.8 7.3 9.2 5.4 12 5.4z"/></svg>
+            Continue with Google
+          </button>
+          <div class="auth-or"><span>or</span></div>
+        </div>
+        <form class="auth-form" novalidate>
+          <label class="auth-field auth-email">Email<input type="email" name="email" autocomplete="email" required></label>
+          <label class="auth-field auth-password">Password<input type="password" name="password" minlength="8" required></label>
+          <p class="auth-msg" role="status" aria-live="polite"></p>
+          <button type="submit" class="btn btn-primary btn-lg auth-submit"></button>
+        </form>
+        <p class="auth-links"></p>`;
+      document.body.appendChild(authDialog);
+      $('.auth-close', authDialog).addEventListener('click', () => authDialog.close());
+      authDialog.addEventListener('click', (e) => { if (e.target === authDialog) authDialog.close(); });   // backdrop
+      $('.auth-google', authDialog).addEventListener('click', async () => {
+        sessionStorage.setItem(RETURN_KEY, location.hash);
+        const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
+        if (error) authMessage(error.message, true);
+      });
+      $('.auth-links', authDialog).addEventListener('click', (e) => {
+        const a = e.target.closest('[data-mode]');
+        if (a) { e.preventDefault(); openAuth(a.dataset.mode); }
+      });
+      $('.auth-form', authDialog).addEventListener('submit', submitAuth);
+    }
+    authMode = mode;
+    const m = AUTH_MODES[mode];
+    $('#auth-title').textContent = m.title;
+    $('.auth-sub', authDialog).textContent = m.sub;
+    $('.auth-google-wrap', authDialog).hidden = !(m.google && CFG.google);
+    $('.auth-email', authDialog).hidden = !!m.noEmail;
+    $('.auth-password', authDialog).hidden = !m.password;
+    if (m.password) $('[name=password]', authDialog).autocomplete = m.password;
+    $('.auth-submit', authDialog).textContent = m.submit;
+    $('.auth-links', authDialog).innerHTML = {
+      signin: `${CFG.passwordReset ? '<a href="#" data-mode="reset">Forgot your password?</a>' : ''}<span>New here? <a href="#" data-mode="signup">Create an account</a></span>`,
+      signup: `<span>Already have an account? <a href="#" data-mode="signin">Sign in</a></span>`,
+      reset: `<span><a href="#" data-mode="signin">Back to sign in</a></span>`,
+      newpass: '',
+    }[mode];
+    authMessage('');
+    $('[name=password]', authDialog).value = '';
+    if (!authDialog.open) authDialog.showModal();
+    $(m.noEmail ? '[name=password]' : '[name=email]', authDialog).focus();
+  }
+
+  function authMessage(text, isError = false) {
+    const el = $('.auth-msg', authDialog);
+    el.textContent = text;
+    el.classList.toggle('error', isError);
+  }
+
+  async function submitAuth(e) {
+    e.preventDefault();
+    const m = AUTH_MODES[authMode];
+    const email = $('[name=email]', authDialog).value.trim();
+    const password = $('[name=password]', authDialog).value;
+    if (!m.noEmail && !/^\S+@\S+\.\S+$/.test(email)) return authMessage('Enter a valid email address.', true);
+    if (m.password && authMode !== 'signin' && password.length < 8) return authMessage('Use at least 8 characters for your password.', true);
+    if (m.password && !password) return authMessage('Enter your password.', true);
+    const submit = $('.auth-submit', authDialog);
+    submit.disabled = true;
+    authMessage('');
+    const redirectTo = location.origin + location.pathname;
+    try {
+      if (authMode === 'signin') {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) return authMessage(error.message, true);
+        authDialog.close();
+      } else if (authMode === 'signup') {
+        const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: redirectTo } });
+        if (error) return authMessage(error.message, true);
+        if (data.session) authDialog.close();
+        else authMessage('Almost there: check your inbox and click the link to confirm your email.');
+      } else if (authMode === 'reset') {
+        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
+        if (error) return authMessage(error.message, true);
+        authMessage('If an account exists for that email, a reset link is on its way.');
+      } else if (authMode === 'newpass') {
+        const { error } = await sb.auth.updateUser({ password });
+        if (error) return authMessage(error.message, true);
+        authDialog.close();
+        toast('Password updated ✓');
+      }
+    } finally {
+      submit.disabled = false;
+    }
+  }
 
   // ---------- mobile menu ----------
   const nav = $('#nav');
@@ -1224,7 +1531,11 @@ print("Python is ready. Edit me and press Ctrl/⌘ + Enter.")`;
 
         <div class="card">
           <h3>Your data</h3>
-          <p style="color:var(--text-soft);margin-top:0;font-size:15px">Progress, notes and playground code live in this browser only. Export a backup to move to another computer.</p>
+          <p style="color:var(--text-soft);margin-top:0;font-size:15px">${user
+            ? `Signed in as <strong>${esc(user.email)}</strong>. Progress, notes and playground code sync to your account automatically, so they follow you to any device.`
+            : sb
+              ? 'Progress, notes and playground code live in this browser only. <a href="#" id="data-signin">Sign in</a> to keep them in your account and use them on any device, or export a backup.'
+              : 'Progress, notes and playground code live in this browser only. Export a backup to move to another computer.'}</p>
           <div class="data-actions">
             <button class="btn btn-sm" id="export-btn" type="button">⬇ Export backup</button>
             <label class="btn btn-sm" style="cursor:pointer">⬆ Import backup<input type="file" id="import-file" accept="application/json" hidden></label>
@@ -1233,6 +1544,7 @@ print("Python is ready. Edit me and press Ctrl/⌘ + Enter.")`;
         </div>
       </div>`;
 
+    $('#data-signin')?.addEventListener('click', (e) => { e.preventDefault(); openAuth('signin'); });
     $('#export-btn').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
@@ -1251,6 +1563,7 @@ print("Python is ready. Edit me and press Ctrl/⌘ + Enter.")`;
         else if (data.done) { const { theme, ...rest } = data; state.p[prog] = { ...progDefaults(), ...rest }; }   // a standalone-site backup
         else throw new Error('bad file');
         for (const id of PROGRAMS) state.p[id] = { ...progDefaults(), ...state.p[id] };
+        state.owner = user ? user.id : null;     // the backup now belongs to whoever imported it
         S = state.p[prog];
         save(true);
         toast('Backup imported ✓');
