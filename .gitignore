@@ -1,7 +1,9 @@
-node_modules/
-.DS_Store
 *.log
-.vercel
+.DS_Store
 .env
-supabase/.env
 .env*
+.vercel
+dist/
+node_modules/
+supabase/.env
+__pycache__/

@@ -22,6 +22,11 @@ for nums, want in tests:
     print("✅" if got == want else "❌", f"majority_element({nums}) = {got}, expected {want}")
 ```
 
+
+
+```judge
+{"py":"majority_element","params":[["nums","int[]"]],"returns":"int","cases":[{"args":[[3,2,3]],"expected":"3","label":"nums=[3,2,3]"},{"args":[[2,2,1,1,1,2,2]],"expected":"2","label":"nums=[2,2,1,1,1,2,2]"},{"args":[[7]],"expected":"7","label":"nums=[7]"},{"args":[[1,5,5,1,5]],"expected":"5","label":"nums=[1,5,5,1,5]"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -108,6 +113,11 @@ for nums, want in tests:
     print("✅" if got == want else "❌", f"sorted_squares({nums}) = {got}, expected {want}")
 ```
 
+
+
+```judge
+{"py":"sorted_squares","params":[["nums","int[]"]],"returns":"int[]","cases":[{"args":[[-4,-1,0,3,10]],"expected":"[0,1,9,16,100]","label":"nums=[-4,-1,0,3,10]"},{"args":[[-7,-3,2,3,11]],"expected":"[4,9,9,49,121]","label":"nums=[-7,-3,2,3,11]"},{"args":[[1]],"expected":"[1]","label":"nums=[1]"},{"args":[[-5,-3,-1]],"expected":"[1,9,25]","label":"nums=[-5,-3,-1]"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -133,12 +143,15 @@ def sorted_squares(nums):
 ```c
 #include <stdlib.h>
 
-void sorted_squares(const int *nums, int n, int *out) {
-    int lo = 0, hi = n - 1;
-    for (int k = n - 1; k >= 0; k--) {
+int* sorted_squares(int* nums, int numsSize, int* returnSize) {
+    int* out = malloc(numsSize * sizeof(int));
+    int lo = 0, hi = numsSize - 1;
+    for (int k = numsSize - 1; k >= 0; k--) {
         if (abs(nums[lo]) > abs(nums[hi])) { out[k] = nums[lo] * nums[lo]; lo++; }
         else { out[k] = nums[hi] * nums[hi]; hi--; }
     }
+    *returnSize = numsSize;
+    return out;
 }
 ```
 ```cpp
@@ -202,6 +215,11 @@ for nums, want in tests:
     print("✅" if got == want and nums == original else "❌", f"find_duplicate({original}) = {got}, expected {want}")
 ```
 
+
+
+```judge
+{"py":"find_duplicate","params":[["nums","int[]"]],"returns":"int","cases":[{"args":[[1,3,4,2,2]],"expected":"2","label":"nums=[1,3,4,2,2]"},{"args":[[3,1,3,4,2]],"expected":"3","label":"nums=[3,1,3,4,2]"},{"args":[[3,3,3,3,3]],"expected":"3","label":"nums=[3,3,3,3,3]"},{"args":[[1,1]],"expected":"1","label":"nums=[1,1]"},{"args":[[2,5,9,6,9,3,8,9,7,1]],"expected":"9","label":"nums=[2,5,9,6,9,3,8,9,7,1]"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -227,13 +245,13 @@ def find_duplicate(nums):
     return slow
 ```
 ```c
-int find_duplicate(const int *nums) {
+int find_duplicate(int* nums, int numsSize) {
     int slow = nums[0], fast = nums[0];
-    do {
+    do {                                  /* phase 1: meet inside the cycle */
         slow = nums[slow];
         fast = nums[nums[fast]];
     } while (slow != fast);
-    slow = nums[0];
+    slow = nums[0];                       /* phase 2: meet at the cycle's entrance */
     while (slow != fast) { slow = nums[slow]; fast = nums[fast]; }
     return slow;
 }
@@ -307,6 +325,11 @@ for points, want in tests:
     print("✅" if got == want else "❌", f"find_min_arrow_shots({points}) = {got}, expected {want}")
 ```
 
+
+
+```judge
+{"py":"find_min_arrow_shots","params":[["points","int[][]"]],"returns":"int","cases":[{"args":[[[10,16],[2,8],[1,6],[7,12]]],"expected":"2","label":"points=[[10,16],[2,8],[1,6],[7,12]]"},{"args":[[[1,2],[3,4],[5,6],[7,8]]],"expected":"4","label":"points=[[1,2],[3,4],[5,6],[7,8]]"},{"args":[[[1,2],[2,3],[3,4],[4,5]]],"expected":"2","label":"points=[[1,2],[2,3],[3,4],[4,5]]"},{"args":[[[-2147483648,2147483647]]],"expected":"1","label":"points=[[-2147483648,2147483647]]"},{"args":[[[1,10],[2,3],[4,5]]],"expected":"2","label":"points=[[1,10],[2,3],[4,5]]"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -330,20 +353,18 @@ def find_min_arrow_shots(points):
 ```c
 #include <stdlib.h>
 
-typedef struct { int start, end; } Balloon;
-
-static int by_end(const void *a, const void *b) {
-    const Balloon *x = a, *y = b;
-    return (x->end > y->end) - (x->end < y->end);   /* no subtraction: avoids overflow */
+static int by_end(const void* a, const void* b) {
+    const int *x = *(int* const*)a, *y = *(int* const*)b;
+    return (x[1] > y[1]) - (x[1] < y[1]);          /* no subtraction: avoids overflow */
 }
 
-int find_min_arrow_shots(Balloon *p, int n) {
-    if (n == 0) return 0;
-    qsort(p, n, sizeof(Balloon), by_end);
+int find_min_arrow_shots(int** points, int pointsSize, int* pointsColSize) {
+    if (pointsSize == 0) return 0;
+    qsort(points, pointsSize, sizeof(int*), by_end);
     int arrows = 1;
-    long long last = p[0].end;
-    for (int i = 1; i < n; i++)
-        if (p[i].start > last) { arrows++; last = p[i].end; }
+    long long last = points[0][1];
+    for (int i = 1; i < pointsSize; i++)
+        if (points[i][0] > last) { arrows++; last = points[i][1]; }
     return arrows;
 }
 ```
@@ -428,6 +449,11 @@ for i, (got, want) in enumerate(checks):
     print("✅" if got == want else "❌", f"check {i + 1}: got {got}, expected {want}")
 ```
 
+
+
+```judge
+{"class":"NumArray","ctor":[["nums","int[]"]],"methods":{"update":[[["i","int"],["value","int"]],"void"],"sum_range":[[["left","int"],["right","int"]],"long"]},"cases":[{"init":[[1,3,5]],"ops":[["sum_range",[0,2]],["update",[1,2]],["sum_range",[0,2]],["sum_range",[1,1]]],"expected":["9",null,"8","2"],"label":"Test 1"},{"init":[[-8,20,23,-28,6,-42,14,-99,4,68,82,-34,-40,62,-44,-98,-25,-23,-15,70,-64,90,54,-21,-95,-44,54,-36,-95,-61,55,70,61,-93,18,16,53,60,80,-25,-43,100,-21,-8,-34,7,-78,-11,26,8]],"ops":[["update",[32,31]],["sum_range",[6,20]],["sum_range",[39,47]],["update",[36,40]],["sum_range",[49,49]],["sum_range",[37,44]],["update",[39,-80]],["update",[6,15]],["update",[43,25]],["sum_range",[13,38]],["update",[22,-4]],["sum_range",[32,34]],["sum_range",[5,40]],["sum_range",[18,47]],["update",[41,80]],["sum_range",[19,19]],["sum_range",[23,34]],["update",[5,2]],["sum_range",[35,42]],["sum_range",[27,43]],["sum_range",[38,45]],["update",[33,-34]],["sum_range",[36,43]],["sum_range",[1,37]],["update",[8,-88]],["sum_range",[33,36]],["sum_range",[27,42]],["update",[14,-69]],["sum_range",[29,44]],["sum_range",[34,42]],["sum_range",[42,46]],["sum_range",[41,49]],["sum_range",[25,38]],["update",[17,-98]],["update",[41,52]],["sum_range",[33,48]],["update",[12,-34]],["sum_range",[29,45]],["sum_range",[31,44]],["sum_range",[2,20]]],"expected":[null,"-142","-113",null,"8","109",null,null,null,"-14",null,"-44","-241","-79",null,"70","-217",null,"132","46","14",null,"141","-74",null,"40","80",null,"202","150","-101","2","154",null,null,"23",null,"181","180","-324"],"label":"Test 2"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -467,29 +493,35 @@ class NumArray:
 ```c
 #include <stdlib.h>
 
-typedef struct { int n; long long *tree; int *nums; } NumArray;
+typedef struct { int n; long long* tree; int* nums; } NumArray;   /* a Fenwick tree */
 
-void num_update(NumArray *a, int i, int value) {
+void numArrayUpdate(NumArray* a, int i, int value) {
     long long delta = value - a->nums[i];
     a->nums[i] = value;
     for (i++; i <= a->n; i += i & -i) a->tree[i] += delta;
 }
 
-static long long prefix(const NumArray *a, int i) {   /* sum of nums[0..i-1] */
+static long long prefix(const NumArray* a, int i) {   /* sum of nums[0..i-1] */
     long long total = 0;
     for (; i > 0; i -= i & -i) total += a->tree[i];
     return total;
 }
 
-long long num_sum_range(const NumArray *a, int left, int right) { return prefix(a, right + 1) - prefix(a, left); }
+long long numArraySumRange(NumArray* a, int left, int right) { return prefix(a, right + 1) - prefix(a, left); }
 
-NumArray *num_create(const int *nums, int n) {
-    NumArray *a = malloc(sizeof(NumArray));
-    a->n = n;
-    a->tree = calloc(n + 1, sizeof(long long));
-    a->nums = calloc(n, sizeof(int));
-    for (int i = 0; i < n; i++) num_update(a, i, nums[i]);
+NumArray* numArrayCreate(int* nums, int numsSize) {
+    NumArray* a = malloc(sizeof(NumArray));
+    a->n = numsSize;
+    a->tree = calloc(numsSize + 1, sizeof(long long));
+    a->nums = calloc(numsSize ? numsSize : 1, sizeof(int));
+    for (int i = 0; i < numsSize; i++) numArrayUpdate(a, i, nums[i]);
     return a;
+}
+
+void numArrayFree(NumArray* a) {
+    free(a->tree);
+    free(a->nums);
+    free(a);
 }
 ```
 ```cpp
@@ -594,6 +626,11 @@ got = count_smaller(big)
 print("✅" if got is not None and len(got) == len(big) and got[-1] == 0 else "❌", "100,000 numbers finished")
 ```
 
+
+
+```judge
+{"py":"count_smaller","params":[["nums","int[]"]],"returns":"int[]","cases":[{"args":[[5,2,6,1]],"expected":"[2,1,1,0]","label":"nums=[5,2,6,1]"},{"args":[[-1]],"expected":"[0]","label":"nums=[-1]"},{"args":[[-1,-1]],"expected":"[0,0]","label":"nums=[-1,-1]"},{"args":[[]],"expected":"[]","label":"nums=[]"},{"args":[[16,3,-12,-4,-13,-28,48,40,40,19,34,-15,-36,-47,-19,-1,45,3,-18,14,-10,31,37,42,1,-33,20,-43,-33,-25,-31,40,18,21,37,-24,-8,19,-35,41,31,-42,-11,2,-40,14,10,31,26,-32,37,2,14,-7,-48,5,-3,23,-44,46,44,-5,-44,11,-3,24,49,-50,1,-20,-36,21,-23,-19,17,-4,-43,-16,-42,50,-15,-26,45,27,21,18,20,-34,-18,34,-11,-6,-10,-29,-8,-38,23,24,50,-16,-8,-49,-44,46,-6,-48,9,45,-16,10,31,-44,43,-25,-11,-17,-41,45,41,12,-48,29,22,17,37,-33,1,12,43,25,0,-27,-25,-18,-31,36,-36,-23,-44,18,-11,-10,-10,-44,-30,3,-39,38,48,-11,-18,34,1,11,-41,19,-40,19,31,-20,-22,18,-17,23,-30,-13,-44,42,12,25,0,12,-22,20,2,16,30,6,-41,8,46,-23,-21,11,-10,-26,-4,26,-47,45,23,22,16,4,-44,-8,24,-29,21,-21,28,-10,-3,-28,46,-23,-12,5,-5,7,25,-39,16,-37,16,-49,-26,23,40,20,47,-28,7,9,7,14,-33,18,20,10,7,-49,-13,-17,-27,-49,9,-7,46,-8,-23,-44,-16,-38,16,35,39,-49,-47,-36,10,40,-12,28,-24,49,-38,49,-47,8,18,47,-22,33,-47,1,-35,4,-43,44,19,-43,-26,18,-17,-16,-5,-6,19,24,3,1,-50,17,46,-7,-40,46,45,-46,30,43,-14,-9,-9,-35,-8,-34,18,-19]],"expected":"[193,160,111,141,108,63,287,258,258,204,246,104,43,10,86,140,263,151,88,177,111,231,240,250,140,50,198,24,49,66,52,238,181,197,231,67,112,186,44,233,218,27,98,135,31,163,152,212,204,48,217,133,160,112,7,136,121,185,14,226,219,115,14,146,118,184,229,0,120,70,35,171,59,69,151,111,20,76,22,219,79,50,201,177,162,147,157,37,66,180,81,98,84,43,89,29,155,158,201,70,87,1,12,186,90,5,113,179,67,114,160,11,171,46,72,61,18,170,165,113,5,150,137,121,155,31,88,110,157,139,86,38,42,54,32,145,26,41,10,111,61,62,62,10,29,79,19,134,149,58,47,130,72,90,15,104,16,103,122,43,38,96,43,106,26,47,10,119,83,106,63,82,36,94,64,81,104,68,14,71,111,32,35,74,45,28,55,92,5,101,86,85,71,58,9,45,82,22,79,31,81,40,49,22,88,27,36,50,44,49,72,13,57,15,56,1,21,64,70,62,76,19,44,47,44,49,18,50,55,46,43,1,28,23,17,1,39,30,56,28,18,6,20,9,34,44,44,1,1,8,30,40,18,36,12,43,7,42,1,25,26,38,10,31,1,19,5,20,2,27,22,2,5,18,6,6,12,11,15,15,12,11,0,10,14,9,1,12,11,0,8,8,3,3,3,0,2,0,1,0]","label":"nums=[16,3,-12,-4,-13,-28,48,40,40,19,34,-15,-36,-47…"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -624,30 +661,35 @@ def count_smaller(nums):
 ```c
 #include <stdlib.h>
 
-static int cmp(const void *a, const void *b) {
-    int x = *(const int *)a, y = *(const int *)b;
+static int cmp(const void* a, const void* b) {
+    int x = *(const int*)a, y = *(const int*)b;
     return (x > y) - (x < y);
 }
 
-static int rank_of(const int *sorted, int m, int x) {   /* 1-based rank by binary search */
+static int rank_of(const int* sorted, int m, int x) {   /* 1-based rank by binary search */
     int lo = 0, hi = m;
     while (lo < hi) { int mid = (lo + hi) / 2; if (sorted[mid] < x) lo = mid + 1; else hi = mid; }
     return lo + 1;
 }
 
-void count_smaller(const int *nums, int n, int *out) {
-    int *sorted = malloc(n * sizeof(int)), m = 0;
+int* count_smaller(int* nums, int numsSize, int* returnSize) {
+    int n = numsSize, m = 0;
+    int* sorted = malloc((n ? n : 1) * sizeof(int));
     for (int i = 0; i < n; i++) sorted[i] = nums[i];
     qsort(sorted, n, sizeof(int), cmp);
     for (int i = 0; i < n; i++) if (i == 0 || sorted[i] != sorted[i - 1]) sorted[m++] = sorted[i];
-    int *tree = calloc(m + 1, sizeof(int));
+    int* tree = calloc(m + 1, sizeof(int));
+    int* out = malloc((n ? n : 1) * sizeof(int));
     for (int i = n - 1; i >= 0; i--) {
         int r = rank_of(sorted, m, nums[i]), smaller = 0;
-        for (int j = r - 1; j > 0; j -= j & -j) smaller += tree[j];
+        for (int j = r - 1; j > 0; j -= j & -j) smaller += tree[j];   /* Fenwick prefix sum */
         out[i] = smaller;
         for (int j = r; j <= m; j += j & -j) tree[j]++;
     }
-    free(sorted); free(tree);
+    free(sorted);
+    free(tree);
+    *returnSize = n;
+    return out;
 }
 ```
 ```cpp
@@ -742,6 +784,11 @@ for s, want in tests:
 print("✅" if passed == len(tests) else "❌", f"{passed}/{len(tests)} cases correct")
 ```
 
+
+
+```judge
+{"py":"longest_valid_parentheses","params":[["s","string"]],"returns":"int","cases":[{"args":["(()"],"expected":"2","label":"s=\"(()\""},{"args":[")()())"],"expected":"4","label":"s=\")()())\""},{"args":[""],"expected":"0","label":"s=\"\""},{"args":["()(()"],"expected":"2","label":"s=\"()(()\""},{"args":["()(())"],"expected":"6","label":"s=\"()(())\""},{"args":["((()))())("],"expected":"8","label":"s=\"((()))())(\""},{"args":["(((((((((((((((((((((((((((((((((((((((("],"expected":"0","label":"s=\"((((((((((((((((((((((((((((((((((((((((\""},{"args":["(((((((((((((((((((((((((((((((((((((((("],"expected":"0","label":"s=\"((((((((((((((((((((((((((((((((((((((((\""},{"args":["(((((((((((((((((((((((((((((((((((((((("],"expected":"0","label":"s=\"((((((((((((((((((((((((((((((((((((((((\""},{"args":["(((((((((((((((((((((((((((((((((((((((("],"expected":"0","label":"s=\"((((((((((((((((((((((((((((((((((((((((\""}]}
+```
 - [ ] I solved it
 
 :::hint

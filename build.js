@@ -257,6 +257,11 @@ function renderBlocks(src, ctx) {
       i++;
       const [lang, info, code] = [m[1], m[2], buf.join('\n')];
       if (lang === 'quiz') out.push(renderQuiz(code, ctx));
+      else if (lang === 'judge') {
+        // A problem's test spec: hidden data the playground above it uses for other languages.
+        try { JSON.parse(code); } catch (e) { warnings.push(`${ctx.file}: invalid judge spec: ${e.message}`); }
+        out.push(`<script type="application/json" class="judge">${code.replace(/<\//g, '<\\/')}</script>`);
+      }
       else if (lang === 'playground') out.push(renderPlayground(info, code));
       else out.push(renderCode(lang, info, code));
       continue;
@@ -339,6 +344,7 @@ function renderBlocks(src, ctx) {
 function toPlainText(html) {
   return html
     .replace(/<textarea[\s\S]*?<\/textarea>/g, ' ')
+    .replace(/<script[\s\S]*?<\/script>/g, ' ')
     .replace(/<(span|div) class="math[^"]*">[\s\S]*?<\/\1>/g, ' ')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&')

@@ -24,6 +24,11 @@ for s, t, want in tests:
     print("✅" if got == want else "❌", f"backspace_compare({s!r}, {t!r}) = {got}, expected {want}")
 ```
 
+
+
+```judge
+{"py":"backspace_compare","params":[["s","string"],["t","string"]],"returns":"bool","cases":[{"args":["ab#c","ad#c"],"expected":"true","label":"s=\"ab#c\", t=\"ad#c\""},{"args":["ab##","c#d#"],"expected":"true","label":"s=\"ab##\", t=\"c#d#\""},{"args":["a#c","b"],"expected":"false","label":"s=\"a#c\", t=\"b\""},{"args":["###",""],"expected":"true","label":"s=\"###\", t=\"\""},{"args":["a##b","#b"],"expected":"true","label":"s=\"a##b\", t=\"#b\""},{"args":["abc#","ab#"],"expected":"false","label":"s=\"abc#\", t=\"ab#\""}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -147,6 +152,11 @@ for name, got, want in checks:
     print("✅" if got == want else "❌", f"{name} = {got}, expected {want}")
 ```
 
+
+
+```judge
+{"class":"MyQueue","ctor":[],"methods":{"push":[[["x","int"]],"void"],"pop":[[],"int"],"peek":[[],"int"],"empty":[[],"bool"]},"cases":[{"init":[],"ops":[["push",[1]],["push",[2]],["peek",[]],["pop",[]],["empty",[]],["push",[3]],["push",[4]],["pop",[]],["pop",[]],["peek",[]],["pop",[]],["empty",[]]],"expected":[null,null,"1","1","false",null,null,"2","3","4","4","true"],"label":"Test 1"},{"init":[],"ops":[["empty",[]],["push",[7]],["pop",[]],["empty",[]]],"expected":["true",null,"7","true"],"label":"Test 2"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -183,20 +193,45 @@ class MyQueue:
 ```
 ```c
 #include <stdbool.h>
+#include <stdlib.h>
 
-#define CAP 100000
+typedef struct {
+    int *in, *out;
+    int inTop, outTop, cap;
+} MyQueue;
 
-typedef struct { int in[CAP], out[CAP]; int in_top, out_top; } MyQueue;   /* zero-initialize it */
-
-static void shift(MyQueue *q) {
-    if (q->out_top == 0)
-        while (q->in_top > 0) q->out[q->out_top++] = q->in[--q->in_top];
+MyQueue* myQueueCreate(void) {
+    MyQueue* q = malloc(sizeof(MyQueue));
+    q->cap = 1024;
+    q->in = malloc(q->cap * sizeof(int));
+    q->out = malloc(q->cap * sizeof(int));
+    q->inTop = q->outTop = 0;
+    return q;
 }
 
-void queue_push(MyQueue *q, int x) { q->in[q->in_top++] = x; }
-int queue_pop(MyQueue *q) { shift(q); return q->out[--q->out_top]; }
-int queue_peek(MyQueue *q) { shift(q); return q->out[q->out_top - 1]; }
-bool queue_empty(const MyQueue *q) { return q->in_top == 0 && q->out_top == 0; }
+void myQueuePush(MyQueue* q, int x) {
+    if (q->inTop == q->cap || q->outTop == q->cap) {        /* grow both stacks together */
+        q->cap *= 2;
+        q->in = realloc(q->in, q->cap * sizeof(int));
+        q->out = realloc(q->out, q->cap * sizeof(int));
+    }
+    q->in[q->inTop++] = x;
+}
+
+static void shift(MyQueue* q) {
+    if (q->outTop == 0)
+        while (q->inTop > 0) q->out[q->outTop++] = q->in[--q->inTop];
+}
+
+int myQueuePop(MyQueue* q) { shift(q); return q->out[--q->outTop]; }
+int myQueuePeek(MyQueue* q) { shift(q); return q->out[q->outTop - 1]; }
+bool myQueueEmpty(MyQueue* q) { return q->inTop == 0 && q->outTop == 0; }
+
+void myQueueFree(MyQueue* q) {
+    free(q->in);
+    free(q->out);
+    free(q);
+}
 ```
 ```cpp
 #include <stack>
@@ -283,6 +318,11 @@ for name, got, want in checks:
     print("✅" if got == want else "❌", f"{name} = {got}, expected {want}")
 ```
 
+
+
+```judge
+{"class":"MinStack","ctor":[],"methods":{"push":[[["x","int"]],"void"],"pop":[[],"void"],"top":[[],"int"],"get_min":[[],"int"]},"cases":[{"init":[],"ops":[["push",[-2]],["push",[0]],["push",[-3]],["get_min",[]],["pop",[]],["top",[]],["get_min",[]],["push",[-2]],["push",[-2]],["pop",[]],["get_min",[]],["pop",[]],["get_min",[]],["pop",[]],["get_min",[]],["top",[]]],"expected":[null,null,null,"-3",null,"0","-2",null,null,null,"-2",null,"-2",null,"-2","-2"],"label":"Test 1"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -312,18 +352,42 @@ class MinStack:
         return self.stack[-1][1]
 ```
 ```c
-#define CAP 100000
+#include <stdlib.h>
 
-typedef struct { int val[CAP], min[CAP]; int top; } MinStack;   /* zero-initialize it */
+typedef struct {
+    int *val, *min;          /* min[i] = smallest value among val[0..i] */
+    int top, cap;
+} MinStack;
 
-void ms_push(MinStack *s, int x) {
+MinStack* minStackCreate(void) {
+    MinStack* s = malloc(sizeof(MinStack));
+    s->cap = 1024;
+    s->val = malloc(s->cap * sizeof(int));
+    s->min = malloc(s->cap * sizeof(int));
+    s->top = 0;
+    return s;
+}
+
+void minStackPush(MinStack* s, int x) {
+    if (s->top == s->cap) {
+        s->cap *= 2;
+        s->val = realloc(s->val, s->cap * sizeof(int));
+        s->min = realloc(s->min, s->cap * sizeof(int));
+    }
     s->val[s->top] = x;
     s->min[s->top] = (s->top > 0 && s->min[s->top - 1] < x) ? s->min[s->top - 1] : x;
     s->top++;
 }
-void ms_pop(MinStack *s) { s->top--; }
-int ms_top(const MinStack *s) { return s->val[s->top - 1]; }
-int ms_get_min(const MinStack *s) { return s->min[s->top - 1]; }
+
+void minStackPop(MinStack* s) { s->top--; }
+int minStackTop(MinStack* s) { return s->val[s->top - 1]; }
+int minStackGetMin(MinStack* s) { return s->min[s->top - 1]; }
+
+void minStackFree(MinStack* s) {
+    free(s->val);
+    free(s->min);
+    free(s);
+}
 ```
 ```cpp
 #include <algorithm>
@@ -399,6 +463,11 @@ got = daily_temperatures(big)
 print("✅" if got is not None and got[0] == 100_000 and got[-1] == 0 else "❌", "100,001 days handled")
 ```
 
+
+
+```judge
+{"py":"daily_temperatures","params":[["temps","int[]"]],"returns":"int[]","cases":[{"args":[[73,74,75,71,69,72,76,73]],"expected":"[1,1,4,2,1,1,0,0]","label":"temps=[73,74,75,71,69,72,76,73]"},{"args":[[30,40,50,60]],"expected":"[1,1,1,0]","label":"temps=[30,40,50,60]"},{"args":[[30,60,90]],"expected":"[1,1,0]","label":"temps=[30,60,90]"},{"args":[[90,80,70]],"expected":"[0,0,0]","label":"temps=[90,80,70]"},{"args":[[50,50,51]],"expected":"[2,1,0]","label":"temps=[50,50,51]"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -423,10 +492,11 @@ def daily_temperatures(temps):
 ```c
 #include <stdlib.h>
 
-void daily_temperatures(const int *temps, int n, int *answer) {
-    int *stack = malloc(n * sizeof(int)), top = 0;
-    for (int i = 0; i < n; i++) {
-        answer[i] = 0;
+int* daily_temperatures(int* temps, int tempsSize, int* returnSize) {
+    int* answer = calloc(tempsSize ? tempsSize : 1, sizeof(int));
+    int* stack = malloc((tempsSize ? tempsSize : 1) * sizeof(int));
+    int top = 0;
+    for (int i = 0; i < tempsSize; i++) {
         while (top > 0 && temps[stack[top - 1]] < temps[i]) {
             int j = stack[--top];
             answer[j] = i - j;
@@ -434,6 +504,8 @@ void daily_temperatures(const int *temps, int n, int *answer) {
         stack[top++] = i;
     }
     free(stack);
+    *returnSize = tempsSize;
+    return answer;
 }
 ```
 ```cpp
@@ -528,6 +600,11 @@ got = largest_rectangle(big)
 print("✅" if got == 2500050000 else "❌", f"100,000 increasing bars: {got}, expected 2500050000")
 ```
 
+
+
+```judge
+{"py":"largest_rectangle","name":"largestRectangleArea","params":[["heights","int[]"]],"returns":"long","cases":[{"args":[[2,1,5,6,2,3]],"expected":"10","label":"heights=[2,1,5,6,2,3]"},{"args":[[2,4]],"expected":"4","label":"heights=[2,4]"},{"args":[[1]],"expected":"1","label":"heights=[1]"},{"args":[[]],"expected":"0","label":"heights=[]"},{"args":[[3,3,3]],"expected":"9","label":"heights=[3,3,3]"},{"args":[[6,2,5,4,5,1,6]],"expected":"12","label":"heights=[6,2,5,4,5,1,6]"},{"args":[[7,11,12,4,6,1,2,4,7,16,6,12,20,0,14,15,14,12,15,18,6,12,2,15,7,0,8,16,13,15,12,3,8,3,2,12,19,12,3,1,10,7,2,15,20,16,6,18,4,19,2,17,1,15,6,4,18,14,18,14,9,17,11,13,4,5,19,3,17,10,11,20,15,16,19,6,9,4,11,16,9,16,2,16,17,7,11,7,0,9,10,7,8,1,13,8,12,9,13,5,12,3,5,0,6,5,9,3,0,12,10,5,18,13,7,4,13,18,14,13,13,2,18,2,9,3,1,2,3,16,16,11,4,16,15,4,19,2,6,0,4,10,12,18,3,9,11,10,11,0,20,15,6,1,19,1,18,5,5,10,13,14,3,2,6,19,7,15,15,4,12,3,3,18,14,20,4,14,16,2,15,18,12,11,14,7,1,6,1,14,3,3,6,0,19,19,0,20,11,13,16,2,19,16,18,6,16,7,10,16,12,16,20,6,0,9,19,9,2,10,12,7,20,9,2,17,13,11,10,16,9,20,11,9,20,3,6,15,11,12,18,9,6,9,12,19,12,16,11,19,18,11,13,6,15,16,16,2,8,5,2,15,8,13,3,19,8,9,8,16,8,8,20,13,7,11,7,7,16,14,7,7,19,16,6,11,15,3,3,12,2,20,5,18,13,1,4,0,19,6]],"expected":"160","label":"heights=[7,11,12,4,6,1,2,4,7,16,6,12,20,0,14,15,14,12,1…"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -668,6 +745,11 @@ got = max_sliding_window(big, 1000)
 print("✅" if got is not None and brute_check(big, 1000, got) else "❌", "100,000 numbers, k = 1000")
 ```
 
+
+
+```judge
+{"py":"max_sliding_window","params":[["nums","int[]"],["k","int"]],"returns":"int[]","cases":[{"args":[[1,3,-1,-3,5,3,6,7],3],"expected":"[3,3,5,5,6,7]","label":"nums=[1,3,-1,-3,5,3,6,7], k=3"},{"args":[[1],1],"expected":"[1]","label":"nums=[1], k=1"},{"args":[[9,8,7,6],2],"expected":"[9,8,7]","label":"nums=[9,8,7,6], k=2"},{"args":[[1,2,3,4],4],"expected":"[4]","label":"nums=[1,2,3,4], k=4"},{"args":[[4,4,4,1],2],"expected":"[4,4,4]","label":"nums=[4,4,4,1], k=2"},{"args":[[18,56,-5,-32,-65,-53,73,-99,-14,28,18,54,-80,-15,41,57,79,-90,86,-3,-57,80,15,85,8,-60,-57,-40,-87,-72,-67,29,51,-84,98,76,-2,91,-74,-26,-48,72,-43,85,7,-78,97,-32,-47,1,-29,-13,-89,-49,81,-99,5,-86,-4,25,-65,-94,-40,8,88,-72,52,-100,-69,95,48,-50,-49,-16,-98,-79,-66,38,-96,28,-79,46,27,37,-50,7,-83,1,-51,63,95,-77,79,48,-63,-56,55,84,-90,-87,-31,42,74,55,-62,90,-32,88,47,-92,-69,80,3,-40,-59,56,29,-89,88,-7,72,33,51,44,98,76,-78,-12,-72,49,-7,15,-47,2,-50,47,90,-96,-3,55,-16,-100,10,-72,-46,-44,13,-31,-17,-78,-22,61,-28,-74,32,100,-86,-94,-3,99,43,9,27,-12,81,99,-37,44,88,-84,8,65,-41,-76,94,2,30,-5,43,-6,-65,70,-26,-57,77,-34,-93,-88,-56,-33,-58,-70,55,-63,-97,-88,-85,15,-47,-1,-25,56,-97,-10,-28,-64,23,43,-29,-65,-78,91,42,-25,78,-70,-84,7,15,-64,80,43,95,-2,50,-57,69,83,-30,97,52,55,26,-11,-75,-88,-30,35,-68,-56,61,-79,-59,99,-44,-97,-49,-55,21,16,51,43,39,-1,-79,-56,40,23,51,-33,37,-83,66,-93,48,49,11,39,-21,34,34,37,64,-84,64,46,38,-24,-84,85,-43,84,-65,-74,-75,79,25,16,-85,25,63,86,-87,73,54,-93,-5,-38,17,-41,-5,86,46,59,26,-38,-91,59,52,-79,56,-88,73,4,4,50,-83,-80,-52,-92,55,92,-54,-79,-84,-93,-10,59,20,40,37,21,-94,80,98,-81,-15,-79,100,-18,-98,18,14,51,-62,-2,22,-65,-73,-11,71,-41,15,99,-67,-51,-44,-73,-72,-87,-70,-81,65,-79,-5,-74,89,-94,19,60,33,-49,-6,62,-80,-40,-99,-35,95,32,74,-50,-97,12,-36,56,-95,-74,32,6,-86,-36,21,-20,54,-44,63,-85,74,-30,-67,-24,-91,-53,-10,3,-99,-23,-76,-93,-19,12,-37,6,54,-18,25,44,-12,2,10,-47,-80,-30,-23,18,19,56,45,16,12,-2,-53,-16,2,-85,-17,-77,-57,-19,39,-94,-52,-46,82,-7,68,-65,60,-79,-14,14,55,53,94,71,87,-2,-46,78,38,97,-15,-81,-96,71,41,7,20,-42,86,-18,95,31,28,-75,18,83,-100,-28,36,-48,-82,-43,-98,-20,-90,-77,-62,-16,-59,77,-76,30,3,66,1,-1,50,29],25],"expected":"[86,86,86,86,86,86,86,86,86,86,98,98,98,98,98,98,98,98,98,98,98,98,98,98,98,98,98,98,98,98,98,98,98,98,98,97,97,97,97,97,97,97,97,97,97,97,97,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,90,90,90,90,90,90,90,90,90,98,98,98,98,98,98,98,98,98,98,98,98,98,98,98,98,98,98,98,98,98,98,98,98,98,90,90,90,90,90,90,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,99,99,99,99,99,99,99,99,99,99,94,94,94,94,94,94,94,94,94,77,77,77,77,77,77,77,77,77,77,56,56,91,91,91,91,91,91,91,91,91,91,91,95,95,95,95,95,95,95,97,97,97,97,97,97,97,97,97,97,97,97,97,97,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,66,66,66,66,66,66,66,66,66,66,66,85,85,85,85,85,85,85,85,85,85,85,85,86,86,86,86,86,86,86,86,86,86,86,86,86,86,86,86,86,86,86,86,86,86,86,86,86,86,86,86,86,86,92,92,92,92,92,92,92,92,92,92,92,92,92,98,98,98,98,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,95,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,54,54,54,54,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,82,82,82,82,82,82,82,82,82,82,94,94,94,94,94,94,94,97,97,97,97,97,97,97,97,97,97,97,97,97,97,97,97,97,97,97,97,97,97,97,97,97,95,95,95,95,95,95,95,95,95,95,95,83,83,83]","label":"nums=[18,56,-5,-32,-65,-53,73,-99,-14,28,18,54,-80,-…, k=25"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -696,16 +778,19 @@ def max_sliding_window(nums, k):
 ```c
 #include <stdlib.h>
 
-/* out must have room for n - k + 1 values. */
-void max_sliding_window(const int *nums, int n, int k, int *out) {
-    int *dq = malloc(n * sizeof(int)), head = 0, tail = 0, w = 0;
-    for (int i = 0; i < n; i++) {
+int* max_sliding_window(int* nums, int numsSize, int k, int* returnSize) {
+    int* out = malloc((numsSize - k + 1) * sizeof(int));
+    int* dq = malloc(numsSize * sizeof(int));      /* indexes; values decrease from head to tail */
+    int head = 0, tail = 0, w = 0;
+    for (int i = 0; i < numsSize; i++) {
         while (tail > head && nums[dq[tail - 1]] <= nums[i]) tail--;
         dq[tail++] = i;
         if (dq[head] <= i - k) head++;
         if (i >= k - 1) out[w++] = nums[dq[head]];
     }
     free(dq);
+    *returnSize = w;
+    return out;
 }
 ```
 ```cpp

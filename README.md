@@ -6,7 +6,7 @@ One site, three complete self-paced programs. Learners choose which one to follo
 |---|---|---|
 | **WebDev Path** | Web development: HTML → CSS → JavaScript → Git → Node.js → Express → SQL → auth → React → deployment | 13 modules · 66 lessons · 13 projects |
 | **Gradient** | AI engineering: Python → NumPy/pandas → math for ML → machine learning → neural networks → PyTorch → transformers → LLM apps → deployment | 12 modules · 55 lessons · 12 projects |
-| **Big O** | Data structures & algorithms in Python, C, C++, Java and JavaScript: complexity → recursion → arrays & strings → hashing → linked lists → stacks & queues → sorting & binary search → trees → heaps & tries → graphs → dynamic programming → greedy, backtracking & bits → interviews | 14 modules · 64 lessons (incl. 14 problem sets with 88 easy/medium/hard problems) · 14 projects |
+| **Big O** | Data structures & algorithms in Python, C, C++, Java and JavaScript: complexity → recursion → arrays & strings → hashing → linked lists → stacks & queues → sorting & binary search → trees → heaps & tries → graphs → dynamic programming → greedy, backtracking & bits → interviews | 14 modules · 64 lessons (incl. 14 problem sets with 88 easy/medium/hard problems, each testable in all five languages) · 14 projects |
 
 Each program keeps its own look (WebDev Path: cobalt and amber; Gradient: teal and violet; Big O: berry and cyan), its own playgrounds (HTML/CSS/JS, real SQLite and React for web; real Python with NumPy, pandas, matplotlib and scikit-learn for AI and algorithms), and its own progress, notes and saved code.
 
@@ -15,6 +15,8 @@ Each program keeps its own look (WebDev Path: cobalt and amber; Gradient: teal a
 ```bash
 npm start            # rebuilds the content, then serves at http://localhost:8082
 ```
+
+Locally, C, C++ and Java runs need the deployed `/api/run` (or `vercel dev`); everything else works offline.
 
 Progress is stored in the browser's localStorage. On first visit, progress saved by the standalone WebDev Path or Gradient sites *in the same browser and on the same address* is imported automatically; otherwise use **My Progress → Import backup** with a backup exported from the old site.
 
@@ -87,6 +89,24 @@ Big O adds a few block types (they work in every program):
 ~~~
 
 Problem playgrounds put their tests after a `# ---- tests ----` line and print ✅ or ❌ per case.
+
+### Solving problems in five languages
+
+Each Big O problem also has a hidden ` ```judge ` block: the function signature, the test inputs and the expected outputs. `js/judge.js` turns it into starter code and a test harness for JavaScript, C, C++ and Java, so learners can switch the problem's playground to any of those languages and run the same tests:
+
+- **Python** and **JavaScript** run in the browser (Pyodide and a Web Worker).
+- **C, C++ and Java** are sent to `api/run.js`, which compiles and runs them in a [Vercel Sandbox](https://vercel.com/docs/vercel-sandbox): a throwaway virtual machine with 1 CPU, no network access, a 25-second compile limit and a 10-second run limit. Only signed-in users can run code there, up to 30 runs per hour (counted in the `run_log` table).
+
+C follows LeetCode's conventions: arrays come with their sizes, returned arrays are `malloc`ed and sized through `returnSize` (and `returnColumnSizes`), and design problems use `xxxCreate` / `xxxMethod` / `xxxFree`. `ListNode` and `TreeNode` are predefined in every language.
+
+Maintaining the problems (in `tools/dsa/`):
+
+```bash
+python3 tools/dsa/gen_judge.py        # rebuild every judge block from specs.py, using the Python solutions for expected outputs
+python3 tools/dsa/verify.py           # run every Python test and compile/run every lesson snippet
+python3 tools/dsa/verify_judge.py     # run every C, C++, Java and JavaScript solution (and starter) through its tests
+node tools/sandbox/make-snapshot.mjs  # rebuild the sandbox snapshot (gcc, g++, JDK); set SANDBOX_SNAPSHOT_ID in Vercel
+```
 
 ## Adding a program
 

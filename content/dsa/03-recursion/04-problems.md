@@ -22,6 +22,11 @@ for n, want in tests:
     print("✅" if got == want else "❌", f"fib({n}) = {got}, expected {want}")
 ```
 
+
+
+```judge
+{"py":"fib","params":[["n","int"]],"returns":"long","cases":[{"args":[0],"expected":"0","label":"n=0"},{"args":[1],"expected":"1","label":"n=1"},{"args":[2],"expected":"1","label":"n=2"},{"args":[10],"expected":"55","label":"n=10"},{"args":[30],"expected":"832040","label":"n=30"},{"args":[90],"expected":"2880067194370816120","label":"n=90"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -110,6 +115,11 @@ for s, want in tests:
     print("✅" if got == want else "❌", f"is_palindrome({s!r}) = {got}, expected {want}")
 ```
 
+
+
+```judge
+{"py":"is_palindrome","params":[["s","string"]],"returns":"bool","cases":[{"args":["A man, a plan, a canal: Panama"],"expected":"true","label":"s=\"A man, a plan, a canal: Panama\""},{"args":["race a car"],"expected":"false","label":"s=\"race a car\""},{"args":[" "],"expected":"true","label":"s=\" \""},{"args":["0P"],"expected":"false","label":"s=\"0P\""},{"args":["Was it a car or a cat I saw?"],"expected":"true","label":"s=\"Was it a car or a cat I saw?\""}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -216,6 +226,11 @@ for nums, want in tests:
 print("✅" if len(subsets(list(range(10)))) == 1024 else "❌", "10 elements give 1024 subsets")
 ```
 
+
+
+```judge
+{"py":"subsets","params":[["nums","int[]"]],"returns":"int[][]","compare":"nested","cases":[{"args":[[1,2,3]],"expected":"[[1,2,3],[1,2],[1,3],[1],[2,3],[2],[3],[]]","label":"nums=[1,2,3]"},{"args":[[0]],"expected":"[[0],[]]","label":"nums=[0]"},{"args":[[]],"expected":"[[]]","label":"nums=[]"},{"args":[[5,1]],"expected":"[[1,5],[1],[5],[]]","label":"nums=[5,1]"},{"args":[[0,1,2,3,4,5,6,7]],"expected":"[[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6],[0,1,2,3,4,5,7],[0,1,2,3,4,5],[0,1,2,3,4,6,7],[0,1,2,3,4,6],[0,1,2,3,4,7],[0,1,2,3,4],[0,1,2,3,5,6,7],[0,1,2,3,5,6],[0,1,2,3,5,7],[0,1,2,3,5],[0,1,2,3,6,7],[0,1,2,3,6],[0,1,2,3,7],[0,1,2,3],[0,1,2,4,5,6,7],[0,1,2,4,5,6],[0,1,2,4,5,7],[0,1,2,4,5],[0,1,2,4,6,7],[0,1,2,4,6],[0,1,2,4,7],[0,1,2,4],[0,1,2,5,6,7],[0,1,2,5,6],[0,1,2,5,7],[0,1,2,5],[0,1,2,6,7],[0,1,2,6],[0,1,2,7],[0,1,2],[0,1,3,4,5,6,7],[0,1,3,4,5,6],[0,1,3,4,5,7],[0,1,3,4,5],[0,1,3,4,6,7],[0,1,3,4,6],[0,1,3,4,7],[0,1,3,4],[0,1,3,5,6,7],[0,1,3,5,6],[0,1,3,5,7],[0,1,3,5],[0,1,3,6,7],[0,1,3,6],[0,1,3,7],[0,1,3],[0,1,4,5,6,7],[0,1,4,5,6],[0,1,4,5,7],[0,1,4,5],[0,1,4,6,7],[0,1,4,6],[0,1,4,7],[0,1,4],[0,1,5,6,7],[0,1,5,6],[0,1,5,7],[0,1,5],[0,1,6,7],[0,1,6],[0,1,7],[0,1],[0,2,3,4,5,6,7],[0,2,3,4,5,6],[0,2,3,4,5,7],[0,2,3,4,5],[0,2,3,4,6,7],[0,2,3,4,6],[0,2,3,4,7],[0,2,3,4],[0,2,3,5,6,7],[0,2,3,5,6],[0,2,3,5,7],[0,2,3,5],[0,2,3,6,7],[0,2,3,6],[0,2,3,7],[0,2,3],[0,2,4,5,6,7],[0,2,4,5,6],[0,2,4,5,7],[0,2,4,5],[0,2,4,6,7],[0,2,4,6],[0,2,4,7],[0,2,4],[0,2,5,6,7],[0,2,5,6],[0,2,5,7],[0,2,5],[0,2,6,7],[0,2,6],[0,2,7],[0,2],[0,3,4,5,6,7],[0,3,4,5,6],[0,3,4,5,7],[0,3,4,5],[0,3,4,6,7],[0,3,4,6],[0,3,4,7],[0,3,4],[0,3,5,6,7],[0,3,5,6],[0,3,5,7],[0,3,5],[0,3,6,7],[0,3,6],[0,3,7],[0,3],[0,4,5,6,7],[0,4,5,6],[0,4,5,7],[0,4,5],[0,4,6,7],[0,4,6],[0,4,7],[0,4],[0,5,6,7],[0,5,6],[0,5,7],[0,5],[0,6,7],[0,6],[0,7],[0],[1,2,3,4,5,6,7],[1,2,3,4,5,6],[1,2,3,4,5,7],[1,2,3,4,5],[1,2,3,4,6,7],[1,2,3,4,6],[1,2,3,4,7],[1,2,3,4],[1,2,3,5,6,7],[1,2,3,5,6],[1,2,3,5,7],[1,2,3,5],[1,2,3,6,7],[1,2,3,6],[1,2,3,7],[1,2,3],[1,2,4,5,6,7],[1,2,4,5,6],[1,2,4,5,7],[1,2,4,5],[1,2,4,6,7],[1,2,4,6],[1,2,4,7],[1,2,4],[1,2,5,6,7],[1,2,5,6],[1,2,5,7],[1,2,5],[1,2,6,7],[1,2,6],[1,2,7],[1,2],[1,3,4,5,6,7],[1,3,4,5,6],[1,3,4,5,7],[1,3,4,5],[1,3,4,6,7],[1,3,4,6],[1,3,4,7],[1,3,4],[1,3,5,6,7],[1,3,5,6],[1,3,5,7],[1,3,5],[1,3,6,7],[1,3,6],[1,3,7],[1,3],[1,4,5,6,7],[1,4,5,6],[1,4,5,7],[1,4,5],[1,4,6,7],[1,4,6],[1,4,7],[1,4],[1,5,6,7],[1,5,6],[1,5,7],[1,5],[1,6,7],[1,6],[1,7],[1],[2,3,4,5,6,7],[2,3,4,5,6],[2,3,4,5,7],[2,3,4,5],[2,3,4,6,7],[2,3,4,6],[2,3,4,7],[2,3,4],[2,3,5,6,7],[2,3,5,6],[2,3,5,7],[2,3,5],[2,3,6,7],[2,3,6],[2,3,7],[2,3],[2,4,5,6,7],[2,4,5,6],[2,4,5,7],[2,4,5],[2,4,6,7],[2,4,6],[2,4,7],[2,4],[2,5,6,7],[2,5,6],[2,5,7],[2,5],[2,6,7],[2,6],[2,7],[2],[3,4,5,6,7],[3,4,5,6],[3,4,5,7],[3,4,5],[3,4,6,7],[3,4,6],[3,4,7],[3,4],[3,5,6,7],[3,5,6],[3,5,7],[3,5],[3,6,7],[3,6],[3,7],[3],[4,5,6,7],[4,5,6],[4,5,7],[4,5],[4,6,7],[4,6],[4,7],[4],[5,6,7],[5,6],[5,7],[5],[6,7],[6],[7],[]]","label":"nums=[0,1,2,3,4,5,6,7]"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -243,23 +258,29 @@ def subsets(nums):
     return result
 ```
 ```c
-#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
-static void go(const int *nums, int n, int i, int *current, int size) {
+static void go(int* nums, int n, int i, int* current, int size, int** out, int* cols, int* count) {
     if (i == n) {
-        printf("[");
-        for (int k = 0; k < size; k++) printf(k ? ", %d" : "%d", current[k]);
-        printf("]\n");
+        out[*count] = malloc((size ? size : 1) * sizeof(int));
+        memcpy(out[*count], current, size * sizeof(int));
+        cols[(*count)++] = size;
         return;
     }
-    go(nums, n, i + 1, current, size);          /* skip nums[i] */
-    current[size] = nums[i];                    /* take nums[i] */
-    go(nums, n, i + 1, current, size + 1);
+    go(nums, n, i + 1, current, size, out, cols, count);       /* skip nums[i] */
+    current[size] = nums[i];                                     /* take nums[i] */
+    go(nums, n, i + 1, current, size + 1, out, cols, count);
 }
 
-void print_subsets(const int *nums, int n) {
-    int current[32];                            /* enough for n <= 32 */
-    go(nums, n, 0, current, 0);
+int** subsets(int* nums, int numsSize, int* returnSize, int** returnColumnSizes) {
+    int total = 1 << numsSize;
+    int** out = malloc(total * sizeof(int*));
+    *returnColumnSizes = malloc(total * sizeof(int));
+    int current[32];
+    *returnSize = 0;
+    go(nums, numsSize, 0, current, 0, out, *returnColumnSizes, returnSize);
+    return out;
 }
 ```
 ```cpp
@@ -343,6 +364,11 @@ got = generate_parentheses(8)
 print("✅" if got is not None and len(set(got)) == 1430 else "❌", "n = 8 gives 1430 distinct strings")
 ```
 
+
+
+```judge
+{"py":"generate_parentheses","name":"generateParenthesis","params":[["n","int"]],"returns":"string[]","compare":"unordered","cases":[{"args":[1],"expected":"[\"()\"]","label":"n=1"},{"args":[2],"expected":"[\"(())\",\"()()\"]","label":"n=2"},{"args":[3],"expected":"[\"((()))\",\"(()())\",\"(())()\",\"()(())\",\"()()()\"]","label":"n=3"},{"args":[5],"expected":"[\"((((()))))\",\"(((()())))\",\"(((())()))\",\"(((()))())\",\"(((())))()\",\"((()(())))\",\"((()()()))\",\"((()())())\",\"((()()))()\",\"((())(()))\",\"((())()())\",\"((())())()\",\"((()))(())\",\"((()))()()\",\"(()((())))\",\"(()(()()))\",\"(()(())())\",\"(()(()))()\",\"(()()(()))\",\"(()()()())\",\"(()()())()\",\"(()())(())\",\"(()())()()\",\"(())((()))\",\"(())(()())\",\"(())(())()\",\"(())()(())\",\"(())()()()\",\"()(((())))\",\"()((()()))\",\"()((())())\",\"()((()))()\",\"()(()(()))\",\"()(()()())\",\"()(()())()\",\"()(())(())\",\"()(())()()\",\"()()((()))\",\"()()(()())\",\"()()(())()\",\"()()()(())\",\"()()()()()\"]","label":"n=5"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -370,21 +396,27 @@ def generate_parentheses(n):
     return result
 ```
 ```c
-#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
-static void go(char *buf, int pos, int n, int open, int close) {
+static void go(char* buf, int pos, int n, int open, int close, char*** out, int* count, int* cap) {
     if (pos == 2 * n) {
+        if (*count == *cap) { *cap *= 2; *out = realloc(*out, *cap * sizeof(char*)); }
         buf[pos] = '\0';
-        printf("%s\n", buf);
+        (*out)[(*count)++] = strdup(buf);
         return;
     }
-    if (open < n) { buf[pos] = '('; go(buf, pos + 1, n, open + 1, close); }
-    if (close < open) { buf[pos] = ')'; go(buf, pos + 1, n, open, close + 1); }
+    if (open < n) { buf[pos] = '('; go(buf, pos + 1, n, open + 1, close, out, count, cap); }
+    if (close < open) { buf[pos] = ')'; go(buf, pos + 1, n, open, close + 1, out, count, cap); }
 }
 
-void print_parentheses(int n) {
-    char buf[64];                      /* enough for n <= 31 */
-    go(buf, 0, n, 0, 0);
+char** generate_parentheses(int n, int* returnSize) {
+    int cap = 16;
+    char** out = malloc(cap * sizeof(char*));
+    char buf[64];
+    *returnSize = 0;
+    go(buf, 0, n, 0, 0, &out, returnSize, &cap);
+    return out;
 }
 ```
 ```cpp
@@ -457,6 +489,11 @@ for n, want in tests:
     print("✅" if got == want else "❌", f"total_n_queens({n}) = {got}, expected {want}")
 ```
 
+
+
+```judge
+{"py":"total_n_queens","params":[["n","int"]],"returns":"int","cases":[{"args":[1],"expected":"1","label":"n=1"},{"args":[2],"expected":"0","label":"n=2"},{"args":[3],"expected":"0","label":"n=3"},{"args":[4],"expected":"2","label":"n=4"},{"args":[5],"expected":"10","label":"n=5"},{"args":[6],"expected":"4","label":"n=6"},{"args":[8],"expected":"92","label":"n=8"},{"args":[9],"expected":"352","label":"n=9"}]}
+```
 - [ ] I solved it
 
 :::hint

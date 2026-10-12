@@ -135,7 +135,7 @@ Every module follows the same loop:
 
 1. **Learn:** short lessons, one idea at a time, with code in all five languages.
 2. **Run:** edit and run Python right in the lesson to see the idea working.
-3. **Solve:** each module ends with **Easy, Medium and Hard** problems. Each one has a runnable Python version with tests, a hint, and a full solution in every language.
+3. **Solve:** each module ends with **Easy, Medium and Hard** problems. Each one has a playground with tests you can solve in **Python, JavaScript, C, C++ or Java**, a hint, and a full solution in every language. Python and JavaScript run right in your browser; C, C++ and Java are compiled and run on our server once you sign in.
 4. **Build:** a project where you implement a structure yourself and use it for something real.
 
 :::tip Struggle first, then peek

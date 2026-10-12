@@ -26,6 +26,11 @@ got = generate(30)
 print("✅" if got is not None and got[29][15] == 77558760 else "❌", "row 30 is right")
 ```
 
+
+
+```judge
+{"py":"generate","params":[["n","int"]],"returns":"int[][]","cases":[{"args":[1],"expected":"[[1]]","label":"n=1"},{"args":[2],"expected":"[[1],[1,1]]","label":"n=2"},{"args":[5],"expected":"[[1],[1,1],[1,2,1],[1,3,3,1],[1,4,6,4,1]]","label":"n=5"},{"args":[10],"expected":"[[1],[1,1],[1,2,1],[1,3,3,1],[1,4,6,4,1],[1,5,10,10,5,1],[1,6,15,20,15,6,1],[1,7,21,35,35,21,7,1],[1,8,28,56,70,56,28,8,1],[1,9,36,84,126,126,84,36,9,1]]","label":"n=10"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -45,15 +50,19 @@ def generate(n):
     return rows[:n]
 ```
 ```c
-#include <stdio.h>
+#include <stdlib.h>
 
-void print_pascal(int n) {
-    long long row[64] = {1};                       /* updated in place, right to left */
+int** generate(int n, int* returnSize, int** returnColumnSizes) {
+    int** rows = malloc(n * sizeof(int*));
+    *returnColumnSizes = malloc(n * sizeof(int));
     for (int r = 0; r < n; r++) {
-        for (int j = r; j > 0; j--) row[j] += row[j - 1];
-        for (int j = 0; j <= r; j++) printf(j ? " %lld" : "%lld", row[j]);
-        printf("\n");
+        rows[r] = malloc((r + 1) * sizeof(int));
+        (*returnColumnSizes)[r] = r + 1;
+        rows[r][0] = rows[r][r] = 1;
+        for (int j = 1; j < r; j++) rows[r][j] = rows[r - 1][j - 1] + rows[r - 1][j];
     }
+    *returnSize = n;
+    return rows;
 }
 ```
 ```cpp
@@ -124,6 +133,11 @@ got = count_bits(100_000)
 print("✅" if got is not None and all(got[i] == bin(i).count("1") for i in range(0, 100_001, 997)) else "❌", "n = 100,000 spot checks")
 ```
 
+
+
+```judge
+{"py":"count_bits","params":[["n","int"]],"returns":"int[]","cases":[{"args":[0],"expected":"[0]","label":"n=0"},{"args":[2],"expected":"[0,1,1]","label":"n=2"},{"args":[5],"expected":"[0,1,1,2,1,2]","label":"n=5"},{"args":[64],"expected":"[0,1,1,2,1,2,2,3,1,2,2,3,2,3,3,4,1,2,2,3,2,3,3,4,2,3,3,4,3,4,4,5,1,2,2,3,2,3,3,4,2,3,3,4,3,4,4,5,2,3,3,4,3,4,4,5,3,4,4,5,4,5,5,6,1]","label":"n=64"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -142,9 +156,14 @@ def count_bits(n):
     return bits
 ```
 ```c
-void count_bits(int n, int *bits) {
+#include <stdlib.h>
+
+int* count_bits(int n, int* returnSize) {
+    int* bits = malloc((n + 1) * sizeof(int));
     bits[0] = 0;
     for (int i = 1; i <= n; i++) bits[i] = bits[i >> 1] + (i & 1);
+    *returnSize = n + 1;
+    return bits;
 }
 ```
 ```cpp
@@ -196,6 +215,11 @@ for s, want in tests:
     print("✅" if got == want else "❌", f"num_decodings({s!r}) = {got}, expected {want}")
 ```
 
+
+
+```judge
+{"py":"num_decodings","params":[["s","string"]],"returns":"long","cases":[{"args":["12"],"expected":"2","label":"s=\"12\""},{"args":["226"],"expected":"3","label":"s=\"226\""},{"args":["06"],"expected":"0","label":"s=\"06\""},{"args":["10"],"expected":"1","label":"s=\"10\""},{"args":["2101"],"expected":"1","label":"s=\"2101\""},{"args":["11106"],"expected":"2","label":"s=\"11106\""},{"args":["1111111111111111111111111111111111111111"],"expected":"165580141","label":"s=\"1111111111111111111111111111111111111111\""},{"args":["30"],"expected":"0","label":"s=\"30\""}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -323,6 +347,11 @@ for s, words, want in tests:
     print("✅" if got == want else "❌", f"word_break({label!r}) = {got}, expected {want}")
 ```
 
+
+
+```judge
+{"py":"word_break","params":[["s","string"],["words","string[]",{"java":"List<String>"}]],"returns":"bool","cases":[{"args":["leetcode",["leet","code"]],"expected":"true","label":"s=\"leetcode\", words=[\"leet\",\"code\"]"},{"args":["applepenapple",["apple","pen"]],"expected":"true","label":"s=\"applepenapple\", words=[\"apple\",\"pen\"]"},{"args":["catsandog",["cats","dog","sand","and","cat"]],"expected":"false","label":"s=\"catsandog\", words=[\"cats\",\"dog\",\"sand\",\"and\",\"cat\"]"},{"args":["",["a"]],"expected":"true","label":"s=\"\", words=[\"a\"]"},{"args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab",["a","aa","aaa","aaaa","aaaaa"]],"expected":"false","label":"s=\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…, words=[\"a\",\"aa\",\"aaa\",\"aaaa\",\"aaaaa\"]"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -347,7 +376,7 @@ def word_break(s, words):
 #include <stdlib.h>
 #include <string.h>
 
-bool word_break(const char *s, const char **words, int k) {
+bool word_break(char* s, char** words, int k) {
     int n = (int)strlen(s);
     bool *ok = calloc(n + 1, sizeof(bool));
     ok[0] = true;
@@ -431,6 +460,11 @@ for nums, want in tests:
     print("✅" if got == want else "❌", f"max_product({nums}) = {got}, expected {want}")
 ```
 
+
+
+```judge
+{"py":"max_product","params":[["nums","int[]"]],"returns":"long","cases":[{"args":[[2,3,-2,4]],"expected":"6","label":"nums=[2,3,-2,4]"},{"args":[[-2,0,-1]],"expected":"0","label":"nums=[-2,0,-1]"},{"args":[[-2,3,-4]],"expected":"24","label":"nums=[-2,3,-4]"},{"args":[[-2]],"expected":"-2","label":"nums=[-2]"},{"args":[[0,2]],"expected":"2","label":"nums=[0,2]"},{"args":[[-1,-2,-3,0,4,-5,-6]],"expected":"120","label":"nums=[-1,-2,-3,0,4,-5,-6]"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -530,6 +564,11 @@ got = min_distance(long_a, long_b)
 print("✅" if got == 2 else "❌", f"1000-character strings: {got}, expected 2")
 ```
 
+
+
+```judge
+{"py":"min_distance","params":[["word1","string"],["word2","string"]],"returns":"int","cases":[{"args":["horse","ros"],"expected":"3","label":"word1=\"horse\", word2=\"ros\""},{"args":["intention","execution"],"expected":"5","label":"word1=\"intention\", word2=\"execution\""},{"args":["","abc"],"expected":"3","label":"word1=\"\", word2=\"abc\""},{"args":["abc",""],"expected":"3","label":"word1=\"abc\", word2=\"\""},{"args":["same","same"],"expected":"0","label":"word1=\"same\", word2=\"same\""},{"args":["kitten","sitting"],"expected":"3","label":"word1=\"kitten\", word2=\"sitting\""},{"args":["abababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab","babababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababa"],"expected":"2","label":"word1=\"ababababababababababababababababababababababab…, word2=\"bababababababababababababababababababababababa…"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -657,6 +696,11 @@ for s, p, want in tests:
     print("✅" if got == want else "❌", f"is_match({s!r}, {p!r}) = {got}, expected {want}")
 ```
 
+
+
+```judge
+{"py":"is_match","params":[["s","string"],["p","string"]],"returns":"bool","cases":[{"args":["aa","a"],"expected":"false","label":"s=\"aa\", p=\"a\""},{"args":["aa","a*"],"expected":"true","label":"s=\"aa\", p=\"a*\""},{"args":["ab",".*"],"expected":"true","label":"s=\"ab\", p=\".*\""},{"args":["aab","c*a*b"],"expected":"true","label":"s=\"aab\", p=\"c*a*b\""},{"args":["mississippi","mis*is*p*."],"expected":"false","label":"s=\"mississippi\", p=\"mis*is*p*.\""},{"args":["mississippi","mis*is*ip*."],"expected":"true","label":"s=\"mississippi\", p=\"mis*is*ip*.\""},{"args":["","a*b*"],"expected":"true","label":"s=\"\", p=\"a*b*\""},{"args":["ab",".*c"],"expected":"false","label":"s=\"ab\", p=\".*c\""},{"args":["aaa","ab*a*c*a"],"expected":"true","label":"s=\"aaa\", p=\"ab*a*c*a\""},{"args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaab","a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*c"],"expected":"false","label":"s=\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaab\", p=\"a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*c\""}]}
+```
 - [ ] I solved it
 
 :::hint

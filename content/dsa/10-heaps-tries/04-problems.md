@@ -24,6 +24,11 @@ for stones, want in tests:
     print("✅" if got == want else "❌", f"last_stone_weight({stones}) = {got}, expected {want}")
 ```
 
+
+
+```judge
+{"py":"last_stone_weight","params":[["stones","int[]"]],"returns":"int","cases":[{"args":[[2,7,4,1,8,1]],"expected":"1","label":"stones=[2,7,4,1,8,1]"},{"args":[[1]],"expected":"1","label":"stones=[1]"},{"args":[[3,3]],"expected":"0","label":"stones=[3,3]"},{"args":[[10,4,2,10]],"expected":"2","label":"stones=[10,4,2,10]"},{"args":[[9,3,2,10]],"expected":"0","label":"stones=[9,3,2,10]"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -168,6 +173,11 @@ for i, (got, want) in enumerate(checks):
     print("✅" if got == want else "❌", f"call {i + 1}: got {got}, expected {want}")
 ```
 
+
+
+```judge
+{"class":"KthLargest","ctor":[["k","int"],["nums","int[]"]],"methods":{"add":[[["x","int"]],"int"]},"cases":[{"init":[3,[4,5,8,2]],"ops":[["add",[3]],["add",[5]],["add",[10]],["add",[9]],["add",[4]]],"expected":["4","5","5","8","8"],"label":"Test 1"},{"init":[1,[]],"ops":[["add",[-3]],["add",[-2]],["add",[-4]]],"expected":["-3","-2","-2"],"label":"Test 2"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -196,35 +206,45 @@ class KthLargest:
 ```c
 #include <stdlib.h>
 
-typedef struct { int *h; int size, k; } KthLargest;   /* a min-heap of at most k values */
+typedef struct {
+    int* heap;      /* a min-heap holding the k largest values seen so far */
+    int size, k;
+} KthLargest;
 
-static void kl_swap(int *h, int i, int j) { int t = h[i]; h[i] = h[j]; h[j] = t; }
+static void swap(int* h, int i, int j) { int t = h[i]; h[i] = h[j]; h[j] = t; }
 
-int kth_add(KthLargest *s, int x) {
-    int *h = s->h;
-    if (s->size < s->k) {                              /* push */
-        int i = s->size++;
+int kthLargestAdd(KthLargest* obj, int x) {
+    int* h = obj->heap;
+    if (obj->size < obj->k) {                          /* push and sift up */
+        int i = obj->size++;
         h[i] = x;
-        while (i > 0 && h[(i - 1) / 2] > h[i]) { kl_swap(h, i, (i - 1) / 2); i = (i - 1) / 2; }
-    } else if (x > h[0]) {                             /* replace the root, then sift down */
+        while (i > 0 && h[(i - 1) / 2] > h[i]) { swap(h, i, (i - 1) / 2); i = (i - 1) / 2; }
+    } else if (x > h[0]) {                             /* replace the root and sift down */
         h[0] = x;
         for (int i = 0;;) {
-            int s2 = i, l = 2 * i + 1, r = l + 1;
-            if (l < s->size && h[l] < h[s2]) s2 = l;
-            if (r < s->size && h[r] < h[s2]) s2 = r;
-            if (s2 == i) break;
-            kl_swap(h, i, s2);
-            i = s2;
+            int s = i, l = 2 * i + 1, r = l + 1;
+            if (l < obj->size && h[l] < h[s]) s = l;
+            if (r < obj->size && h[r] < h[s]) s = r;
+            if (s == i) break;
+            swap(h, i, s);
+            i = s;
         }
     }
     return h[0];
 }
 
-KthLargest *kth_create(int k, const int *nums, int n) {
-    KthLargest *s = malloc(sizeof(KthLargest));
-    s->h = malloc(k * sizeof(int)); s->size = 0; s->k = k;
-    for (int i = 0; i < n; i++) kth_add(s, nums[i]);
-    return s;
+KthLargest* kthLargestCreate(int k, int* nums, int numsSize) {
+    KthLargest* obj = malloc(sizeof(KthLargest));
+    obj->heap = malloc(k * sizeof(int));
+    obj->size = 0;
+    obj->k = k;
+    for (int i = 0; i < numsSize; i++) kthLargestAdd(obj, nums[i]);
+    return obj;
+}
+
+void kthLargestFree(KthLargest* obj) {
+    free(obj->heap);
+    free(obj);
 }
 ```
 ```cpp
@@ -326,6 +346,11 @@ for nums, k, want in tests:
     print("✅" if got is not None and sorted(got) == sorted(want) else "❌", f"top_k_frequent({nums}, {k}) = {got}, expected {want}")
 ```
 
+
+
+```judge
+{"py":"top_k_frequent","params":[["nums","int[]"],["k","int"]],"returns":"int[]","compare":"unordered","cases":[{"args":[[1,1,1,2,2,3],2],"expected":"[1,2]","label":"nums=[1,1,1,2,2,3], k=2"},{"args":[[1],1],"expected":"[1]","label":"nums=[1], k=1"},{"args":[[4,4,4,5,5,6,6,6,6],2],"expected":"[4,6]","label":"nums=[4,4,4,5,5,6,6,6,6], k=2"},{"args":[[-1,-1,7],1],"expected":"[-1]","label":"nums=[-1,-1,7], k=1"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -355,17 +380,37 @@ def top_k_frequent(nums, k):
 ```c
 #include <stdlib.h>
 
-/* Assumes values are in [-10000, 10000]. Writes k values into out. */
-void top_k_frequent(const int *nums, int n, int k, int *out) {
-    int *count = calloc(20001, sizeof(int));
-    for (int i = 0; i < n; i++) count[nums[i] + 10000]++;
-    int *bucket_start = calloc(n + 2, sizeof(int)), *order = malloc(20001 * sizeof(int));
-    for (int v = 0; v <= 20000; v++) if (count[v]) bucket_start[count[v]]++;
-    for (int f = n; f >= 1; f--) bucket_start[f - 1] += bucket_start[f];   /* counting sort by frequency, descending */
-    int distinct = bucket_start[0];
-    for (int v = 0; v <= 20000; v++) if (count[v]) order[distinct - bucket_start[count[v]]--] = v;
-    for (int i = 0; i < k; i++) out[i] = order[i] - 10000;
-    free(count); free(bucket_start); free(order);
+typedef struct { int value, count; } Pair;
+
+static int cmp_int(const void* a, const void* b) {
+    int x = *(const int*)a, y = *(const int*)b;
+    return (x > y) - (x < y);
+}
+static int by_count_desc(const void* a, const void* b) {
+    const Pair *x = a, *y = b;
+    return (y->count > x->count) - (y->count < x->count);
+}
+
+/* Without a built-in hash map: sort, count runs, then sort the (value, count) pairs. O(n log n). */
+int* top_k_frequent(int* nums, int numsSize, int k, int* returnSize) {
+    int* sorted = malloc(numsSize * sizeof(int));
+    for (int i = 0; i < numsSize; i++) sorted[i] = nums[i];
+    qsort(sorted, numsSize, sizeof(int), cmp_int);
+    Pair* pairs = malloc(numsSize * sizeof(Pair));
+    int m = 0;
+    for (int i = 0; i < numsSize; ) {
+        int j = i;
+        while (j < numsSize && sorted[j] == sorted[i]) j++;
+        pairs[m++] = (Pair){sorted[i], j - i};
+        i = j;
+    }
+    qsort(pairs, m, sizeof(Pair), by_count_desc);
+    int* out = malloc(k * sizeof(int));
+    for (int i = 0; i < k; i++) out[i] = pairs[i].value;
+    free(sorted);
+    free(pairs);
+    *returnSize = k;
+    return out;
 }
 ```
 ```cpp
@@ -448,6 +493,11 @@ for pattern, want in checks:
     print("✅" if got == want else "❌", f"search({pattern!r}) = {got}, expected {want}")
 ```
 
+
+
+```judge
+{"class":"WordDictionary","ctor":[],"methods":{"add_word":[[["word","string"]],"void"],"search":[[["pattern","string"]],"bool"]},"cases":[{"init":[],"ops":[["add_word",["bad"]],["add_word",["dad"]],["add_word",["mad"]],["add_word",["badge"]],["search",["pad"]],["search",["bad"]],["search",[".ad"]],["search",["b.."]],["search",["b..."]],["search",["b...."]],["search",["...."]],["search",["..."]],["search",[""]]],"expected":[null,null,null,null,"false","true","true","true","false","true","false","true","false"],"label":"Test 1"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -483,28 +533,47 @@ class WordDictionary:
 #include <stdbool.h>
 #include <stdlib.h>
 
-typedef struct Node { struct Node *child[26]; bool end; } Node;
+typedef struct Node { struct Node* child[26]; bool end; } Node;
+typedef struct { Node* root; } WordDictionary;
 
-Node *dict_create(void) { return calloc(1, sizeof(Node)); }
-
-void dict_add(Node *root, const char *w) {
-    for (; *w; w++) {
-        int c = *w - 'a';
-        if (!root->child[c]) root->child[c] = calloc(1, sizeof(Node));
-        root = root->child[c];
-    }
-    root->end = true;
+WordDictionary* wordDictionaryCreate(void) {
+    WordDictionary* d = malloc(sizeof(WordDictionary));
+    d->root = calloc(1, sizeof(Node));
+    return d;
 }
 
-bool dict_search(const Node *node, const char *p) {
+void wordDictionaryAddWord(WordDictionary* d, char* word) {
+    Node* node = d->root;
+    for (; *word; word++) {
+        int c = *word - 'a';
+        if (!node->child[c]) node->child[c] = calloc(1, sizeof(Node));
+        node = node->child[c];
+    }
+    node->end = true;
+}
+
+static bool search_from(const Node* node, const char* p) {
     if (!node) return false;
     if (!*p) return node->end;
     if (*p == '.') {
         for (int c = 0; c < 26; c++)
-            if (dict_search(node->child[c], p + 1)) return true;
+            if (search_from(node->child[c], p + 1)) return true;
         return false;
     }
-    return dict_search(node->child[*p - 'a'], p + 1);
+    return search_from(node->child[*p - 'a'], p + 1);
+}
+
+bool wordDictionarySearch(WordDictionary* d, char* pattern) { return search_from(d->root, pattern); }
+
+static void free_node(Node* n) {
+    if (!n) return;
+    for (int c = 0; c < 26; c++) free_node(n->child[c]);
+    free(n);
+}
+
+void wordDictionaryFree(WordDictionary* d) {
+    free_node(d->root);
+    free(d);
 }
 ```
 ```cpp
@@ -630,6 +699,11 @@ for i, (got, want) in enumerate(checks):
     print("✅" if got == want else "❌", f"check {i + 1}: got {got}, expected {want}")
 ```
 
+
+
+```judge
+{"class":"MedianFinder","ctor":[],"methods":{"add_num":[[["x","int"]],"void"],"find_median":[[],"double"]},"cases":[{"init":[],"ops":[["add_num",[1]],["add_num",[2]],["find_median",[]],["add_num",[3]],["find_median",[]],["add_num",[-5]],["add_num",[100]],["find_median",[]]],"expected":[null,null,1.5,null,2.0,null,null,2.0],"label":"Test 1"},{"init":[],"ops":[["add_num",[-782]],["find_median",[]],["add_num",[261]],["find_median",[]],["add_num",[438]],["find_median",[]],["add_num",[546]],["find_median",[]],["add_num",[335]],["find_median",[]],["add_num",[79]],["find_median",[]],["add_num",[925]],["find_median",[]],["add_num",[-495]],["find_median",[]],["add_num",[-445]],["find_median",[]],["add_num",[505]],["find_median",[]],["add_num",[-477]],["find_median",[]],["add_num",[-404]],["find_median",[]],["add_num",[503]],["find_median",[]],["add_num",[-852]],["find_median",[]],["add_num",[348]],["find_median",[]],["add_num",[-79]],["find_median",[]],["add_num",[-380]],["find_median",[]],["add_num",[-45]],["find_median",[]],["add_num",[401]],["find_median",[]],["add_num",[787]],["find_median",[]],["add_num",[-188]],["find_median",[]],["add_num",[-194]],["find_median",[]],["add_num",[592]],["find_median",[]],["add_num",[861]],["find_median",[]],["add_num",[-758]],["find_median",[]],["add_num",[-461]],["find_median",[]],["add_num",[-543]],["find_median",[]],["add_num",[783]],["find_median",[]],["add_num",[846]],["find_median",[]],["add_num",[-354]],["find_median",[]],["add_num",[-267]],["find_median",[]],["add_num",[654]],["find_median",[]],["add_num",[-467]],["find_median",[]],["add_num",[-262]],["find_median",[]],["add_num",[647]],["find_median",[]],["add_num",[295]],["find_median",[]],["add_num",[293]],["find_median",[]],["add_num",[57]],["find_median",[]],["add_num",[-694]],["find_median",[]],["add_num",[-671]],["find_median",[]]],"expected":[null,-782.0,null,-260.5,null,261.0,null,349.5,null,335.0,null,298.0,null,335.0,null,298.0,null,261.0,null,298.0,null,261.0,null,170.0,null,261.0,null,170.0,null,261.0,null,170.0,null,79.0,null,17.0,null,79.0,null,170.0,null,79.0,null,17.0,null,79.0,null,170.0,null,79.0,null,17.0,null,-45.0,null,17.0,null,79.0,null,17.0,null,-45.0,null,17.0,null,-45.0,null,-62.0,null,-45.0,null,17.0,null,79.0,null,68.0,null,57.0,null,6.0],"label":"Test 2"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -659,21 +733,23 @@ class MedianFinder:
         return (-self.low[0] + self.high[0]) / 2
 ```
 ```c
-#define CAP 100000
+#include <stdlib.h>
 
-/* Two array heaps: low is a max-heap, high is a min-heap. sign = +1 for max, -1 for min. */
-typedef struct { int a[CAP]; int size, sign; } Heap;
+/* Two array heaps: low is a max-heap (sign = 1), high is a min-heap (sign = -1). */
+typedef struct { int* a; int size, cap, sign; } Heap;
+typedef struct { Heap low, high; } MedianFinder;
 
-static int better(const Heap *h, int i, int j) { return h->sign * (h->a[i] - h->a[j]) > 0; }
-static void hswap(Heap *h, int i, int j) { int t = h->a[i]; h->a[i] = h->a[j]; h->a[j] = t; }
+static int better(const Heap* h, int i, int j) { return h->sign * (h->a[i] > h->a[j] ? 1 : h->a[i] < h->a[j] ? -1 : 0) > 0; }
+static void hswap(Heap* h, int i, int j) { int t = h->a[i]; h->a[i] = h->a[j]; h->a[j] = t; }
 
-static void hpush(Heap *h, int x) {
+static void hpush(Heap* h, int x) {
+    if (h->size == h->cap) { h->cap *= 2; h->a = realloc(h->a, h->cap * sizeof(int)); }
     int i = h->size++;
     h->a[i] = x;
     while (i > 0 && better(h, i, (i - 1) / 2)) { hswap(h, i, (i - 1) / 2); i = (i - 1) / 2; }
 }
 
-static int hpop(Heap *h) {
+static int hpop(Heap* h) {
     int top = h->a[0];
     h->a[0] = h->a[--h->size];
     for (int i = 0;;) {
@@ -687,17 +763,28 @@ static int hpop(Heap *h) {
     return top;
 }
 
-typedef struct { Heap low, high; } MedianFinder;   /* set low.sign = 1, high.sign = -1, sizes 0 */
+MedianFinder* medianFinderCreate(void) {
+    MedianFinder* m = malloc(sizeof(MedianFinder));
+    m->low = (Heap){malloc(64 * sizeof(int)), 0, 64, 1};
+    m->high = (Heap){malloc(64 * sizeof(int)), 0, 64, -1};
+    return m;
+}
 
-void mf_add(MedianFinder *m, int x) {
+void medianFinderAddNum(MedianFinder* m, int x) {
     hpush(&m->low, x);
     hpush(&m->high, hpop(&m->low));
     if (m->high.size > m->low.size) hpush(&m->low, hpop(&m->high));
 }
 
-double mf_median(const MedianFinder *m) {
+double medianFinderFindMedian(MedianFinder* m) {
     if (m->low.size > m->high.size) return m->low.a[0];
     return ((double)m->low.a[0] + m->high.a[0]) / 2;
+}
+
+void medianFinderFree(MedianFinder* m) {
+    free(m->low.a);
+    free(m->high.a);
+    free(m);
 }
 ```
 ```cpp
@@ -821,6 +908,11 @@ got = find_words([row[:] for row in big], many)
 print("✅" if got is not None else "❌", f"12×12 grid with 3000 words finished: {len(got) if got else got} found")
 ```
 
+
+
+```judge
+{"py":"find_words","params":[["board","char[][]"],["words","string[]"]],"returns":"string[]","compare":"unordered","cases":[{"args":[[["o","a","a","n"],["e","t","a","e"],["i","h","k","r"],["i","f","l","v"]],["oath","pea","eat","rain"]],"expected":"[\"eat\",\"oath\"]","label":"board=[[\"o\",\"a\",\"a\",\"n\"],[\"e\",\"t\",\"a\",\"e\"],[\"i\",\"h\",\"…, words=[\"oath\",\"pea\",\"eat\",\"rain\"]"},{"args":[[["a","b"],["c","d"]],["abcb","abdc","acdb","ab"]],"expected":"[\"ab\",\"abdc\",\"acdb\"]","label":"board=[[\"a\",\"b\"],[\"c\",\"d\"]], words=[\"abcb\",\"abdc\",\"acdb\",\"ab\"]"},{"args":[[["a"]],["a","aa"]],"expected":"[\"a\"]","label":"board=[[\"a\"]], words=[\"a\",\"aa\"]"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -864,43 +956,40 @@ def find_words(board, words):
     return found
 ```
 ```c
-#include <stdio.h>
 #include <stdlib.h>
 
-typedef struct Node { struct Node *child[26]; const char *word; } Node;
+typedef struct Node { struct Node* child[26]; char* word; } Node;
 
-static int R, C;
-
-static void dfs(char board[][12], int r, int c, Node *parent) {
+static void dfs(char** board, int rows, int cols, int r, int c, Node* parent, char** found, int* count) {
     char ch = board[r][c];
     if (ch == '#') return;
-    Node *node = parent->child[ch - 'a'];
+    Node* node = parent->child[ch - 'a'];
     if (!node) return;
-    if (node->word) { printf("%s\n", node->word); node->word = NULL; }
-    board[r][c] = '#';
+    if (node->word) { found[(*count)++] = node->word; node->word = NULL; }   /* report each word once */
+    board[r][c] = '#';                                                        /* mark visited */
     int dr[] = {1, -1, 0, 0}, dc[] = {0, 0, 1, -1};
     for (int d = 0; d < 4; d++) {
         int nr = r + dr[d], nc = c + dc[d];
-        if (nr >= 0 && nr < R && nc >= 0 && nc < C) dfs(board, nr, nc, node);
+        if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) dfs(board, rows, cols, nr, nc, node, found, count);
     }
-    board[r][c] = ch;
+    board[r][c] = ch;                                                         /* unmark */
 }
 
-/* Prints each word found. The board is up to 12 columns wide in this version. */
-void find_words(char board[][12], int rows, int cols, const char **words, int n) {
-    Node *root = calloc(1, sizeof(Node));
-    for (int i = 0; i < n; i++) {
-        Node *node = root;
-        for (const char *p = words[i]; *p; p++) {
+char** find_words(char** board, int boardSize, int* boardColSize, char** words, int wordsSize, int* returnSize) {
+    Node* root = calloc(1, sizeof(Node));
+    for (int i = 0; i < wordsSize; i++) {
+        Node* node = root;
+        for (char* p = words[i]; *p; p++) {
             if (!node->child[*p - 'a']) node->child[*p - 'a'] = calloc(1, sizeof(Node));
             node = node->child[*p - 'a'];
         }
         node->word = words[i];
     }
-    R = rows; C = cols;
-    for (int r = 0; r < rows; r++)
-        for (int c = 0; c < cols; c++) dfs(board, r, c, root);
-    /* (freeing the trie is left out for brevity) */
+    char** found = malloc((wordsSize ? wordsSize : 1) * sizeof(char*));
+    *returnSize = 0;
+    for (int r = 0; r < boardSize; r++)
+        for (int c = 0; c < boardColSize[r]; c++) dfs(board, boardSize, boardColSize[0], r, c, root, found, returnSize);
+    return found;   /* (freeing the trie is left out for brevity) */
 }
 ```
 ```cpp

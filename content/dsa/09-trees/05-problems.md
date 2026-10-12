@@ -57,6 +57,11 @@ for values, want in tests:
     print("✅" if got == want else "❌", f"max_depth({values}) = {got}, expected {want}")
 ```
 
+
+
+```judge
+{"py":"max_depth","params":[["root","TreeNode"]],"returns":"int","cases":[{"args":[[3,9,20,null,null,15,7]],"expected":"3","label":"root=[3,9,20,null,null,15,7]"},{"args":[[1,null,2]],"expected":"2","label":"root=[1,null,2]"},{"args":[[]],"expected":"0","label":"root=[]"},{"args":[[0]],"expected":"1","label":"root=[0]"},{"args":[[1,2,null,3,null,4]],"expected":"4","label":"root=[1,2,null,3,null,4]"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -74,7 +79,7 @@ def max_depth(root):
     return 1 + max(max_depth(root.left), max_depth(root.right))
 ```
 ```c
-typedef struct TreeNode { int val; struct TreeNode *left, *right; } TreeNode;
+/* struct TreeNode (typedef TreeNode) is already defined: { int val; struct TreeNode *left, *right; } */
 
 int max_depth(const TreeNode *root) {
     if (!root) return 0;
@@ -85,14 +90,14 @@ int max_depth(const TreeNode *root) {
 ```cpp
 #include <algorithm>
 
-struct TreeNode { int val; TreeNode *left, *right; };
+// TreeNode is already defined: { int val; TreeNode *left, *right; } with constructor TreeNode(x)
 
 int maxDepth(TreeNode* root) {
     return root ? 1 + std::max(maxDepth(root->left), maxDepth(root->right)) : 0;
 }
 ```
 ```java
-class TreeNode { int val; TreeNode left, right; TreeNode(int v) { val = v; } }
+// TreeNode is already defined: class TreeNode { int val; TreeNode left, right; TreeNode(int val); }
 
 class Solution {
     static int maxDepth(TreeNode root) {
@@ -161,6 +166,11 @@ for values, want in tests:
     print("✅" if got == want else "❌", f"invert_tree({values}) = {got}, expected {want}")
 ```
 
+
+
+```judge
+{"py":"invert_tree","params":[["root","TreeNode"]],"returns":"TreeNode","cases":[{"args":[[4,2,7,1,3,6,9]],"expected":"[4,7,2,9,6,3,1]","label":"root=[4,2,7,1,3,6,9]"},{"args":[[2,1,3]],"expected":"[2,3,1]","label":"root=[2,1,3]"},{"args":[[]],"expected":"[]","label":"root=[]"},{"args":[[1,2]],"expected":"[1,null,2]","label":"root=[1,2]"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -180,7 +190,7 @@ def invert_tree(root):
 ```c
 #include <stddef.h>
 
-typedef struct TreeNode { int val; struct TreeNode *left, *right; } TreeNode;
+/* struct TreeNode (typedef TreeNode) is already defined: { int val; struct TreeNode *left, *right; } */
 
 TreeNode *invert_tree(TreeNode *root) {
     if (!root) return NULL;
@@ -193,7 +203,7 @@ TreeNode *invert_tree(TreeNode *root) {
 ```cpp
 #include <utility>
 
-struct TreeNode { int val; TreeNode *left, *right; };
+// TreeNode is already defined: { int val; TreeNode *left, *right; } with constructor TreeNode(x)
 
 TreeNode* invertTree(TreeNode* root) {
     if (!root) return nullptr;
@@ -204,7 +214,7 @@ TreeNode* invertTree(TreeNode* root) {
 }
 ```
 ```java
-class TreeNode { int val; TreeNode left, right; TreeNode(int v) { val = v; } }
+// TreeNode is already defined: class TreeNode { int val; TreeNode left, right; TreeNode(int val); }
 
 class Solution {
     static TreeNode invertTree(TreeNode root) {
@@ -286,6 +296,11 @@ for values, want in tests:
     print("✅" if got == want else "❌", f"is_valid_bst({values}) = {got}, expected {want}")
 ```
 
+
+
+```judge
+{"py":"is_valid_bst","name":"isValidBST","params":[["root","TreeNode"]],"returns":"bool","cases":[{"args":[[2,1,3]],"expected":"true","label":"root=[2,1,3]"},{"args":[[5,1,4,null,null,3,6]],"expected":"false","label":"root=[5,1,4,null,null,3,6]"},{"args":[[5,4,6,null,null,3,7]],"expected":"false","label":"root=[5,4,6,null,null,3,7]"},{"args":[[1,1]],"expected":"false","label":"root=[1,1]"},{"args":[[]],"expected":"true","label":"root=[]"},{"args":[[10,5,15,3,7,12,20]],"expected":"true","label":"root=[10,5,15,3,7,12,20]"},{"args":[[2147483647]],"expected":"true","label":"root=[2147483647]"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -308,7 +323,7 @@ def is_valid_bst(root, low=float("-inf"), high=float("inf")):
 #include <limits.h>
 #include <stdbool.h>
 
-typedef struct TreeNode { int val; struct TreeNode *left, *right; } TreeNode;
+/* struct TreeNode (typedef TreeNode) is already defined: { int val; struct TreeNode *left, *right; } */
 
 static bool check(const TreeNode *t, long long low, long long high) {
     if (!t) return true;
@@ -321,7 +336,7 @@ bool is_valid_bst(const TreeNode *root) { return check(root, LLONG_MIN, LLONG_MA
 ```cpp
 #include <climits>
 
-struct TreeNode { int val; TreeNode *left, *right; };
+// TreeNode is already defined: { int val; TreeNode *left, *right; } with constructor TreeNode(x)
 
 bool check(TreeNode* t, long long low, long long high) {
     if (!t) return true;
@@ -332,7 +347,7 @@ bool check(TreeNode* t, long long low, long long high) {
 bool isValidBST(TreeNode* root) { return check(root, LLONG_MIN, LLONG_MAX); }
 ```
 ```java
-class TreeNode { int val; TreeNode left, right; TreeNode(int v) { val = v; } }
+// TreeNode is already defined: class TreeNode { int val; TreeNode left, right; TreeNode(int val); }
 
 class Solution {
     static boolean isValidBST(TreeNode root) { return check(root, Long.MIN_VALUE, Long.MAX_VALUE); }
@@ -407,6 +422,11 @@ for values, want in tests:
     print("✅" if got == want else "❌", f"right_side_view({values}) = {got}, expected {want}")
 ```
 
+
+
+```judge
+{"py":"right_side_view","params":[["root","TreeNode"]],"returns":"int[]","cases":[{"args":[[1,2,3,null,5,null,4]],"expected":"[1,3,4]","label":"root=[1,2,3,null,5,null,4]"},{"args":[[1,null,3]],"expected":"[1,3]","label":"root=[1,null,3]"},{"args":[[]],"expected":"[]","label":"root=[]"},{"args":[[1,2,3,4]],"expected":"[1,3,4]","label":"root=[1,2,3,4]"},{"args":[[1,2]],"expected":"[1,2]","label":"root=[1,2]"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -433,26 +453,28 @@ def right_side_view(root):
     return view
 ```
 ```c
-#include <stdio.h>
+#include <stdlib.h>
 
-typedef struct TreeNode { int val; struct TreeNode *left, *right; } TreeNode;
+/* struct TreeNode (typedef TreeNode) is already defined: { int val; struct TreeNode *left, *right; } */
 
-void right_side_view(TreeNode *root) {
-    if (!root) return;
-    TreeNode *queue[10000];
+int* right_side_view(struct TreeNode* root, int* returnSize) {
+    int* view = malloc(1001 * sizeof(int));
+    *returnSize = 0;
+    if (!root) return view;
+    struct TreeNode* queue[10000];
     int head = 0, tail = 0;
     queue[tail++] = root;
     while (head < tail) {
         int end = tail;
-        TreeNode *last = NULL;
+        struct TreeNode* last = NULL;
         while (head < end) {
             last = queue[head++];
             if (last->left) queue[tail++] = last->left;
             if (last->right) queue[tail++] = last->right;
         }
-        printf("%d ", last->val);
+        view[(*returnSize)++] = last->val;
     }
-    printf("\n");
+    return view;
 }
 ```
 ```cpp
@@ -460,7 +482,7 @@ void right_side_view(TreeNode *root) {
 #include <vector>
 using namespace std;
 
-struct TreeNode { int val; TreeNode *left, *right; };
+// TreeNode is already defined: { int val; TreeNode *left, *right; } with constructor TreeNode(x)
 
 vector<int> rightSideView(TreeNode* root) {
     vector<int> view;
@@ -482,7 +504,7 @@ vector<int> rightSideView(TreeNode* root) {
 ```java
 import java.util.*;
 
-class TreeNode { int val; TreeNode left, right; TreeNode(int v) { val = v; } }
+// TreeNode is already defined: class TreeNode { int val; TreeNode left, right; TreeNode(int val); }
 
 class Solution {
     static List<Integer> rightSideView(TreeNode root) {
@@ -576,6 +598,11 @@ for values, p, q, want in tests:
     print("✅" if got == want else "❌", f"lca({p}, {q}) = {got}, expected {want}")
 ```
 
+
+
+```judge
+{"py":"lowest_common_ancestor","params":[["root","TreeNode"],["p","int"],["q","int"]],"returns":"int","cases":[{"args":[[3,5,1,6,2,0,8,null,null,7,4],5,1],"expected":"3","label":"root=[3,5,1,6,2,0,8,null,null,7,4], p=5, q=1"},{"args":[[3,5,1,6,2,0,8,null,null,7,4],5,4],"expected":"5","label":"root=[3,5,1,6,2,0,8,null,null,7,4], p=5, q=4"},{"args":[[3,5,1,6,2,0,8,null,null,7,4],6,4],"expected":"5","label":"root=[3,5,1,6,2,0,8,null,null,7,4], p=6, q=4"},{"args":[[3,5,1,6,2,0,8,null,null,7,4],7,8],"expected":"3","label":"root=[3,5,1,6,2,0,8,null,null,7,4], p=7, q=8"},{"args":[[1,2],1,2],"expected":"1","label":"root=[1,2], p=1, q=2"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -601,47 +628,55 @@ def lowest_common_ancestor(root, p, q):
 ```c
 #include <stddef.h>
 
-typedef struct TreeNode { int val; struct TreeNode *left, *right; } TreeNode;
+/* struct TreeNode (typedef TreeNode) is already defined: { int val; struct TreeNode *left, *right; } */
 
-TreeNode *lowest_common_ancestor(TreeNode *node, int p, int q) {
+static TreeNode *find(TreeNode *node, int p, int q) {
     if (!node || node->val == p || node->val == q) return node;
-    TreeNode *left = lowest_common_ancestor(node->left, p, q);
-    TreeNode *right = lowest_common_ancestor(node->right, p, q);
+    TreeNode *left = find(node->left, p, q);
+    TreeNode *right = find(node->right, p, q);
     if (left && right) return node;
     return left ? left : right;
 }
+
+int lowest_common_ancestor(TreeNode *root, int p, int q) { return find(root, p, q)->val; }
 ```
 ```cpp
-struct TreeNode { int val; TreeNode *left, *right; };
+// TreeNode is already defined: { int val; TreeNode *left, *right; } with constructor TreeNode(x)
 
-TreeNode* lowestCommonAncestor(TreeNode* node, int p, int q) {
+TreeNode* findLca(TreeNode* node, int p, int q) {
     if (!node || node->val == p || node->val == q) return node;
-    TreeNode* left = lowestCommonAncestor(node->left, p, q);
-    TreeNode* right = lowestCommonAncestor(node->right, p, q);
+    TreeNode* left = findLca(node->left, p, q);
+    TreeNode* right = findLca(node->right, p, q);
     if (left && right) return node;
     return left ? left : right;
 }
+
+int lowestCommonAncestor(TreeNode* root, int p, int q) { return findLca(root, p, q)->val; }
 ```
 ```java
-class TreeNode { int val; TreeNode left, right; TreeNode(int v) { val = v; } }
+// TreeNode is already defined: class TreeNode { int val; TreeNode left, right; TreeNode(int val); }
 
 class Solution {
-    static TreeNode lowestCommonAncestor(TreeNode node, int p, int q) {
+    static int lowestCommonAncestor(TreeNode root, int p, int q) { return find(root, p, q).val; }
+
+    static TreeNode find(TreeNode node, int p, int q) {
         if (node == null || node.val == p || node.val == q) return node;
-        TreeNode left = lowestCommonAncestor(node.left, p, q);
-        TreeNode right = lowestCommonAncestor(node.right, p, q);
+        TreeNode left = find(node.left, p, q);
+        TreeNode right = find(node.right, p, q);
         if (left != null && right != null) return node;
         return left != null ? left : right;
     }
 }
 ```
 ```javascript
-function lowestCommonAncestor(node, p, q) {
-  if (!node || node.val === p || node.val === q) return node;
-  const left = lowestCommonAncestor(node.left, p, q);
-  const right = lowestCommonAncestor(node.right, p, q);
-  if (left && right) return node;
-  return left ?? right;
+function lowestCommonAncestor(root, p, q) {
+  const find = (node) => {
+    if (!node || node.val === p || node.val === q) return node;
+    const left = find(node.left), right = find(node.right);
+    if (left && right) return node;
+    return left ?? right;
+  };
+  return find(root).val;
 }
 ```
 :::
@@ -707,6 +742,11 @@ for values, want in tests:
     print("✅" if got == want else "❌", f"max_path_sum({values}) = {got}, expected {want}")
 ```
 
+
+
+```judge
+{"py":"max_path_sum","params":[["root","TreeNode"]],"returns":"int","cases":[{"args":[[1,2,3]],"expected":"6","label":"root=[1,2,3]"},{"args":[[-10,9,20,null,null,15,7]],"expected":"42","label":"root=[-10,9,20,null,null,15,7]"},{"args":[[-3]],"expected":"-3","label":"root=[-3]"},{"args":[[2,-1]],"expected":"2","label":"root=[2,-1]"},{"args":[[5,4,8,11,null,13,4,7,2,null,null,null,1]],"expected":"48","label":"root=[5,4,8,11,null,13,4,7,2,null,null,null,1]"},{"args":[[-1,-2,-3]],"expected":"-1","label":"root=[-1,-2,-3]"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -736,7 +776,7 @@ def max_path_sum(root):
 ```c
 #include <limits.h>
 
-typedef struct TreeNode { int val; struct TreeNode *left, *right; } TreeNode;
+/* struct TreeNode (typedef TreeNode) is already defined: { int val; struct TreeNode *left, *right; } */
 
 static int gain(const TreeNode *node, int *best) {
     if (!node) return 0;
@@ -758,7 +798,7 @@ int max_path_sum(const TreeNode *root) {
 #include <climits>
 using namespace std;
 
-struct TreeNode { int val; TreeNode *left, *right; };
+// TreeNode is already defined: { int val; TreeNode *left, *right; } with constructor TreeNode(x)
 
 int gain(TreeNode* node, int& best) {
     if (!node) return 0;
@@ -774,7 +814,7 @@ int maxPathSum(TreeNode* root) {
 }
 ```
 ```java
-class TreeNode { int val; TreeNode left, right; TreeNode(int v) { val = v; } }
+// TreeNode is already defined: class TreeNode { int val; TreeNode left, right; TreeNode(int val); }
 
 class Solution {
     private static int best;
@@ -882,6 +922,11 @@ s = serialize(big)
 print("✅" if s is not None and to_list(deserialize(s)) == to_list(big) else "❌", "random 2000-node tree round trip")
 ```
 
+
+
+```judge
+{"py":"serialize","roundtrip":["serialize","deserialize"],"params":[["root","TreeNode"]],"returns":"TreeNode","cases":[{"args":[[1,2,3,null,null,4,5]],"expected":"[1,2,3,null,null,4,5]","label":"root=[1,2,3,null,null,4,5]"},{"args":[[]],"expected":"[]","label":"root=[]"},{"args":[[1]],"expected":"[1]","label":"root=[1]"},{"args":[[-5,null,-7]],"expected":"[-5,null,-7]","label":"root=[-5,null,-7]"},{"args":[[1,2,null,3,null,4]],"expected":"[1,2,null,3,null,4]","label":"root=[1,2,null,3,null,4]"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -920,43 +965,58 @@ def deserialize(data):
 ```c
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
-typedef struct TreeNode { int val; struct TreeNode *left, *right; } TreeNode;
+/* struct TreeNode (typedef TreeNode) is already defined: { int val; struct TreeNode *left, *right; } */
 
-/* Serialize into buf (the caller makes it big enough: about 12 chars per node and null marker). */
-static int ser(const TreeNode *t, char *buf, int pos) {
-    if (!t) return pos + sprintf(buf + pos, "#,");
-    pos += sprintf(buf + pos, "%d,", t->val);
-    pos = ser(t->left, buf, pos);
-    return ser(t->right, buf, pos);
+typedef struct { char* s; size_t len, cap; } Buffer;
+
+static void append(Buffer* b, const char* text) {
+    size_t k = strlen(text);
+    if (b->len + k + 1 > b->cap) { b->cap = (b->len + k + 1) * 2; b->s = realloc(b->s, b->cap); }
+    memcpy(b->s + b->len, text, k + 1);
+    b->len += k;
 }
 
-void serialize(const TreeNode *root, char *buf) { buf[0] = '\0'; ser(root, buf, 0); }
+static void ser(struct TreeNode* t, Buffer* b) {
+    if (!t) { append(b, "#,"); return; }
+    char num[16];
+    snprintf(num, sizeof num, "%d,", t->val);
+    append(b, num);
+    ser(t->left, b);
+    ser(t->right, b);
+}
 
-static TreeNode *read_node(const char **p) {
-    if (**p == '#') { *p += 2; return NULL; }      /* skip "#," */
-    char *end;
+char* serialize(struct TreeNode* root) {
+    Buffer b = {malloc(16), 0, 16};
+    b.s[0] = '\0';
+    ser(root, &b);
+    return b.s;                                     /* preorder with "#" for empty children */
+}
+
+static struct TreeNode* read_node(const char** p) {
+    if (**p == '#') { *p += 2; return NULL; }       /* skip "#," */
+    char* end;
     int v = (int)strtol(*p, &end, 10);
     *p = end + 1;                                   /* skip the comma */
-    TreeNode *t = malloc(sizeof(TreeNode));
+    struct TreeNode* t = malloc(sizeof(struct TreeNode));
     t->val = v;
     t->left = read_node(p);
     t->right = read_node(p);
     return t;
 }
 
-TreeNode *deserialize(const char *data) { return read_node(&data); }
+struct TreeNode* deserialize(char* data) {
+    const char* p = data;
+    return read_node(&p);
+}
 ```
 ```cpp
 #include <sstream>
 #include <string>
 using namespace std;
 
-struct TreeNode {
-    int val;
-    TreeNode *left = nullptr, *right = nullptr;
-    explicit TreeNode(int v) : val(v) {}
-};
+// TreeNode is already defined: { int val; TreeNode *left, *right; } with constructor TreeNode(x)
 
 void ser(TreeNode* t, ostringstream& out) {
     if (!t) { out << "#,"; return; }
@@ -989,7 +1049,7 @@ TreeNode* deserialize(const string& data) {
 ```java
 import java.util.*;
 
-class TreeNode { int val; TreeNode left, right; TreeNode(int v) { val = v; } }
+// TreeNode is already defined: class TreeNode { int val; TreeNode left, right; TreeNode(int val); }
 
 class Codec {
     public String serialize(TreeNode root) {

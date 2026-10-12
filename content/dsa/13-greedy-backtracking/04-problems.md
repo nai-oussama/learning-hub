@@ -22,6 +22,11 @@ for nums, want in tests:
     print("✅" if got == want else "❌", f"single_number({nums}) = {got}, expected {want}")
 ```
 
+
+
+```judge
+{"py":"single_number","params":[["nums","int[]"]],"returns":"int","cases":[{"args":[[2,2,1]],"expected":"1","label":"nums=[2,2,1]"},{"args":[[4,1,2,1,2]],"expected":"4","label":"nums=[4,1,2,1,2]"},{"args":[[1]],"expected":"1","label":"nums=[1]"},{"args":[[-3,7,7]],"expected":"-3","label":"nums=[-3,7,7]"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -92,6 +97,11 @@ for g, s, want in tests:
     print("✅" if got == want else "❌", f"find_content_children({g}, {s}) = {got}, expected {want}")
 ```
 
+
+
+```judge
+{"py":"find_content_children","params":[["greed","int[]"],["cookies","int[]"]],"returns":"int","cases":[{"args":[[1,2,3],[1,1]],"expected":"1","label":"greed=[1,2,3], cookies=[1,1]"},{"args":[[1,2],[1,2,3]],"expected":"2","label":"greed=[1,2], cookies=[1,2,3]"},{"args":[[10,9,8,7],[5,6,7,8]],"expected":"2","label":"greed=[10,9,8,7], cookies=[5,6,7,8]"},{"args":[[],[1]],"expected":"0","label":"greed=[], cookies=[1]"},{"args":[[1],[]],"expected":"0","label":"greed=[1], cookies=[]"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -195,6 +205,11 @@ for intervals, want in tests:
     print("✅" if got == want else "❌", f"merge({intervals}) = {got}, expected {want}")
 ```
 
+
+
+```judge
+{"py":"merge","params":[["intervals","int[][]"]],"returns":"int[][]","cases":[{"args":[[[1,3],[2,6],[8,10],[15,18]]],"expected":"[[1,6],[8,10],[15,18]]","label":"intervals=[[1,3],[2,6],[8,10],[15,18]]"},{"args":[[[1,4],[4,5]]],"expected":"[[1,5]]","label":"intervals=[[1,4],[4,5]]"},{"args":[[[1,4],[0,4]]],"expected":"[[0,4]]","label":"intervals=[[1,4],[0,4]]"},{"args":[[[1,4],[2,3]]],"expected":"[[1,4]]","label":"intervals=[[1,4],[2,3]]"},{"args":[[[5,7]]],"expected":"[[5,7]]","label":"intervals=[[5,7]]"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -219,23 +234,28 @@ def merge(intervals):
 ```c
 #include <stdlib.h>
 
-typedef struct { int start, end; } Interval;
-
-static int by_start(const void *a, const void *b) {
-    const Interval *x = a, *y = b;
-    return (x->start > y->start) - (x->start < y->start);
+static int by_start(const void* a, const void* b) {
+    const int *x = *(int* const*)a, *y = *(int* const*)b;
+    return (x[0] > y[0]) - (x[0] < y[0]);
 }
 
-/* Merges in place and returns the number of merged intervals. */
-int merge(Interval *iv, int n) {
-    if (n == 0) return 0;
-    qsort(iv, n, sizeof(Interval), by_start);
+int** merge(int** intervals, int intervalsSize, int* intervalsColSize, int* returnSize, int** returnColumnSizes) {
+    qsort(intervals, intervalsSize, sizeof(int*), by_start);
+    int** out = malloc(intervalsSize * sizeof(int*));
+    *returnColumnSizes = malloc(intervalsSize * sizeof(int));
     int k = 0;
-    for (int i = 1; i < n; i++) {
-        if (iv[i].start <= iv[k].end) { if (iv[i].end > iv[k].end) iv[k].end = iv[i].end; }
-        else iv[++k] = iv[i];
+    for (int i = 0; i < intervalsSize; i++) {
+        if (k > 0 && intervals[i][0] <= out[k - 1][1]) {
+            if (intervals[i][1] > out[k - 1][1]) out[k - 1][1] = intervals[i][1];
+        } else {
+            out[k] = malloc(2 * sizeof(int));
+            out[k][0] = intervals[i][0];
+            out[k][1] = intervals[i][1];
+            (*returnColumnSizes)[k++] = 2;
+        }
     }
-    return k + 1;
+    *returnSize = k;
+    return out;
 }
 ```
 ```cpp
@@ -307,6 +327,11 @@ big = [1] * 100_000
 print("✅" if can_jump(big) is True else "❌", "100,000 ones")
 ```
 
+
+
+```judge
+{"py":"can_jump","params":[["nums","int[]"]],"returns":"bool","cases":[{"args":[[2,3,1,1,4]],"expected":"true","label":"nums=[2,3,1,1,4]"},{"args":[[3,2,1,0,4]],"expected":"false","label":"nums=[3,2,1,0,4]"},{"args":[[0]],"expected":"true","label":"nums=[0]"},{"args":[[2,0,0]],"expected":"true","label":"nums=[2,0,0]"},{"args":[[1,0,1,0]],"expected":"false","label":"nums=[1,0,1,0]"},{"args":[[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]],"expected":"true","label":"nums=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,…"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -399,6 +424,11 @@ for nums in tests:
     print("✅" if ok else "❌", f"permute_unique({nums}): {len(got) if got else got} permutations, expected {len(want)}")
 ```
 
+
+
+```judge
+{"py":"permute_unique","params":[["nums","int[]"]],"returns":"int[][]","compare":"unordered","cases":[{"args":[[1,1,2]],"expected":"[[1,1,2],[1,2,1],[2,1,1]]","label":"nums=[1,1,2]"},{"args":[[1,2,3]],"expected":"[[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]]","label":"nums=[1,2,3]"},{"args":[[2,2,2]],"expected":"[[2,2,2]]","label":"nums=[2,2,2]"},{"args":[[1]],"expected":"[[1]]","label":"nums=[1]"},{"args":[[3,3,0,3]],"expected":"[[0,3,3,3],[3,0,3,3],[3,3,0,3],[3,3,3,0]]","label":"nums=[3,3,0,3]"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -432,33 +462,42 @@ def permute_unique(nums):
 ```
 ```c
 #include <stdbool.h>
-#include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
-static int cmp(const void *a, const void *b) {
-    int x = *(const int *)a, y = *(const int *)b;
+typedef struct { int** rows; int count, cap, n; } Result;
+
+static int cmp(const void* a, const void* b) {
+    int x = *(const int*)a, y = *(const int*)b;
     return (x > y) - (x < y);
 }
 
-static void backtrack(const int *nums, int n, int *current, int depth, bool *used) {
+static void backtrack(int* nums, int n, int* current, int depth, bool* used, Result* res) {
     if (depth == n) {
-        for (int i = 0; i < n; i++) printf(i ? " %d" : "%d", current[i]);
-        printf("\n");
+        if (res->count == res->cap) { res->cap *= 2; res->rows = realloc(res->rows, res->cap * sizeof(int*)); }
+        res->rows[res->count] = malloc(n * sizeof(int));
+        memcpy(res->rows[res->count++], current, n * sizeof(int));
         return;
     }
     for (int i = 0; i < n; i++) {
-        if (used[i] || (i > 0 && nums[i] == nums[i - 1] && !used[i - 1])) continue;
-        used[i] = true; current[depth] = nums[i];
-        backtrack(nums, n, current, depth + 1, used);
+        if (used[i] || (i > 0 && nums[i] == nums[i - 1] && !used[i - 1])) continue;   /* skip duplicates */
+        used[i] = true;
+        current[depth] = nums[i];
+        backtrack(nums, n, current, depth + 1, used, res);
         used[i] = false;
     }
 }
 
-void print_unique_permutations(int *nums, int n) {
-    qsort(nums, n, sizeof(int), cmp);
+int** permute_unique(int* nums, int numsSize, int* returnSize, int** returnColumnSizes) {
+    qsort(nums, numsSize, sizeof(int), cmp);
+    Result res = {malloc(16 * sizeof(int*)), 0, 16, numsSize};
     int current[16];
     bool used[16] = {false};
-    backtrack(nums, n, current, 0, used);
+    backtrack(nums, numsSize, current, 0, used, &res);
+    *returnSize = res.count;
+    *returnColumnSizes = malloc((res.count ? res.count : 1) * sizeof(int));
+    for (int i = 0; i < res.count; i++) (*returnColumnSizes)[i] = numsSize;
+    return res.rows;
 }
 ```
 ```cpp
@@ -555,6 +594,11 @@ got = combination_sum([3, 5, 7, 11, 13], 60)
 print("✅" if got is not None and all(sum(c) == 60 for c in got) and len(got) == len({tuple(sorted(c)) for c in got}) else "❌", f"target 60: {len(got) if got else got} distinct combinations")
 ```
 
+
+
+```judge
+{"py":"combination_sum","params":[["candidates","int[]"],["target","int"]],"returns":"int[][]","compare":"nested","cases":[{"args":[[2,3,6,7],7],"expected":"[[2,2,3],[7]]","label":"candidates=[2,3,6,7], target=7"},{"args":[[2,3,5],8],"expected":"[[2,2,2,2],[2,3,3],[3,5]]","label":"candidates=[2,3,5], target=8"},{"args":[[2],1],"expected":"[]","label":"candidates=[2], target=1"},{"args":[[1],2],"expected":"[[1,1]]","label":"candidates=[1], target=2"},{"args":[[3,5,7,11,13],30],"expected":"[[11,11,3,5],[11,13,3,3],[11,3,3,3,3,7],[11,3,3,3,5,5],[11,5,7,7],[13,3,3,3,3,5],[13,3,7,7],[13,5,5,7],[3,3,3,3,3,3,3,3,3,3],[3,3,3,3,3,3,5,7],[3,3,3,3,3,5,5,5],[3,3,3,7,7,7],[3,3,5,5,7,7],[3,5,5,5,5,7],[5,5,5,5,5,5]]","label":"candidates=[3,5,7,11,13], target=30"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -585,30 +629,42 @@ def combination_sum(candidates, target):
     return result
 ```
 ```c
-#include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
-static int cmp(const void *a, const void *b) {
-    int x = *(const int *)a, y = *(const int *)b;
+typedef struct { int** rows; int* cols; int count, cap; } Result;
+
+static int cmp(const void* a, const void* b) {
+    int x = *(const int*)a, y = *(const int*)b;
     return (x > y) - (x < y);
 }
 
-static void backtrack(const int *c, int n, int start, int remaining, int *cur, int depth) {
+static void backtrack(int* c, int n, int start, int remaining, int* cur, int depth, Result* res) {
     if (remaining == 0) {
-        for (int i = 0; i < depth; i++) printf(i ? " %d" : "%d", cur[i]);
-        printf("\n");
+        if (res->count == res->cap) {
+            res->cap *= 2;
+            res->rows = realloc(res->rows, res->cap * sizeof(int*));
+            res->cols = realloc(res->cols, res->cap * sizeof(int));
+        }
+        res->rows[res->count] = malloc((depth ? depth : 1) * sizeof(int));
+        memcpy(res->rows[res->count], cur, depth * sizeof(int));
+        res->cols[res->count++] = depth;
         return;
     }
-    for (int i = start; i < n && c[i] <= remaining; i++) {
+    for (int i = start; i < n && c[i] <= remaining; i++) {   /* sorted: stop once too big */
         cur[depth] = c[i];
-        backtrack(c, n, i, remaining - c[i], cur, depth + 1);
+        backtrack(c, n, i, remaining - c[i], cur, depth + 1, res);   /* i, not i + 1: reuse allowed */
     }
 }
 
-void print_combination_sum(int *candidates, int n, int target) {
-    qsort(candidates, n, sizeof(int), cmp);
-    int cur[256];                                  /* depth up to target / min candidate */
-    backtrack(candidates, n, 0, target, cur, 0);
+int** combination_sum(int* candidates, int candidatesSize, int target, int* returnSize, int** returnColumnSizes) {
+    qsort(candidates, candidatesSize, sizeof(int), cmp);
+    Result res = {malloc(16 * sizeof(int*)), malloc(16 * sizeof(int)), 0, 16};
+    int cur[512];
+    backtrack(candidates, candidatesSize, 0, target, cur, 0, &res);
+    *returnSize = res.count;
+    *returnColumnSizes = res.cols;
+    return res.rows;
 }
 ```
 ```cpp
@@ -693,6 +749,11 @@ for ratings, want in tests:
     print("✅" if got == want else "❌", f"candy({ratings}) = {got}, expected {want}")
 ```
 
+
+
+```judge
+{"py":"candy","params":[["ratings","int[]"]],"returns":"int","cases":[{"args":[[1,0,2]],"expected":"5","label":"ratings=[1,0,2]"},{"args":[[1,2,2]],"expected":"4","label":"ratings=[1,2,2]"},{"args":[[1,3,2,2,1]],"expected":"7","label":"ratings=[1,3,2,2,1]"},{"args":[[5]],"expected":"1","label":"ratings=[5]"},{"args":[[1,2,3,4,5]],"expected":"15","label":"ratings=[1,2,3,4,5]"},{"args":[[5,4,3,2,1]],"expected":"15","label":"ratings=[5,4,3,2,1]"},{"args":[[1,3,4,5,2]],"expected":"11","label":"ratings=[1,3,4,5,2]"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -803,6 +864,11 @@ for p in puzzles:
     print("✅" if valid_solution(board, [list(row) for row in p]) else "❌", "solved:", "".join(board[0]))
 ```
 
+
+
+```judge
+{"py":"solve_sudoku","params":[["board","char[][]"]],"returns":"void","inplace":0,"cases":[{"args":[[["5","3",".",".","7",".",".",".","."],["6",".",".","1","9","5",".",".","."],[".","9","8",".",".",".",".","6","."],["8",".",".",".","6",".",".",".","3"],["4",".",".","8",".","3",".",".","1"],["7",".",".",".","2",".",".",".","6"],[".","6",".",".",".",".","2","8","."],[".",".",".","4","1","9",".",".","5"],[".",".",".",".","8",".",".","7","9"]]],"expected":"[[\"5\",\"3\",\"4\",\"6\",\"7\",\"8\",\"9\",\"1\",\"2\"],[\"6\",\"7\",\"2\",\"1\",\"9\",\"5\",\"3\",\"4\",\"8\"],[\"1\",\"9\",\"8\",\"3\",\"4\",\"2\",\"5\",\"6\",\"7\"],[\"8\",\"5\",\"9\",\"7\",\"6\",\"1\",\"4\",\"2\",\"3\"],[\"4\",\"2\",\"6\",\"8\",\"5\",\"3\",\"7\",\"9\",\"1\"],[\"7\",\"1\",\"3\",\"9\",\"2\",\"4\",\"8\",\"5\",\"6\"],[\"9\",\"6\",\"1\",\"5\",\"3\",\"7\",\"2\",\"8\",\"4\"],[\"2\",\"8\",\"7\",\"4\",\"1\",\"9\",\"6\",\"3\",\"5\"],[\"3\",\"4\",\"5\",\"2\",\"8\",\"6\",\"1\",\"7\",\"9\"]]","label":"board=[[\"5\",\"3\",\".\",\".\",\"7\",\".\",\".\",\".\",\".\"],[\"6\",\".\"…"},{"args":[[[".",".","9","7","4","8",".",".","."],["7",".",".",".",".",".",".",".","."],[".","2",".","1",".","9",".",".","."],[".",".","7",".",".",".","2","4","."],[".","6","4",".","1",".","5","9","."],[".","9","8",".",".",".","3",".","."],[".",".",".","8",".","3",".","2","."],[".",".",".",".",".",".",".",".","6"],[".",".",".","2","7","5","9",".","."]]],"expected":"[[\"5\",\"1\",\"9\",\"7\",\"4\",\"8\",\"6\",\"3\",\"2\"],[\"7\",\"8\",\"3\",\"6\",\"5\",\"2\",\"4\",\"1\",\"9\"],[\"4\",\"2\",\"6\",\"1\",\"3\",\"9\",\"8\",\"7\",\"5\"],[\"3\",\"5\",\"7\",\"9\",\"8\",\"6\",\"2\",\"4\",\"1\"],[\"2\",\"6\",\"4\",\"3\",\"1\",\"7\",\"5\",\"9\",\"8\"],[\"1\",\"9\",\"8\",\"5\",\"2\",\"4\",\"3\",\"6\",\"7\"],[\"9\",\"7\",\"5\",\"8\",\"6\",\"3\",\"1\",\"2\",\"4\"],[\"8\",\"3\",\"2\",\"4\",\"9\",\"1\",\"7\",\"5\",\"6\"],[\"6\",\"4\",\"1\",\"2\",\"7\",\"5\",\"9\",\"8\",\"3\"]]","label":"board=[[\".\",\".\",\"9\",\"7\",\"4\",\"8\",\".\",\".\",\".\"],[\"7\",\".\"…"},{"args":[[["8",".",".",".",".",".",".",".","."],[".",".","3","6",".",".",".",".","."],[".","7",".",".","9",".","2",".","."],[".","5",".",".",".","7",".",".","."],[".",".",".",".","4","5","7",".","."],[".",".",".","1",".",".",".","3","."],[".",".","1",".",".",".",".","6","8"],[".",".","8","5",".",".",".","1","."],[".","9",".",".",".",".","4",".","."]]],"expected":"[[\"8\",\"1\",\"2\",\"7\",\"5\",\"3\",\"6\",\"4\",\"9\"],[\"9\",\"4\",\"3\",\"6\",\"8\",\"2\",\"1\",\"7\",\"5\"],[\"6\",\"7\",\"5\",\"4\",\"9\",\"1\",\"2\",\"8\",\"3\"],[\"1\",\"5\",\"4\",\"2\",\"3\",\"7\",\"8\",\"9\",\"6\"],[\"3\",\"6\",\"9\",\"8\",\"4\",\"5\",\"7\",\"2\",\"1\"],[\"2\",\"8\",\"7\",\"1\",\"6\",\"9\",\"5\",\"3\",\"4\"],[\"5\",\"2\",\"1\",\"9\",\"7\",\"4\",\"3\",\"6\",\"8\"],[\"4\",\"3\",\"8\",\"5\",\"2\",\"6\",\"9\",\"1\",\"7\"],[\"7\",\"9\",\"6\",\"3\",\"1\",\"8\",\"4\",\"5\",\"2\"]]","label":"board=[[\"8\",\".\",\".\",\".\",\".\",\".\",\".\",\".\",\".\"],[\".\",\".\"…"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -853,15 +919,17 @@ def solve_sudoku(board):
 ```c
 #include <stdbool.h>
 
-static int rows[9], cols[9], boxes[9];
+static int rows[9], cols[9], boxes[9];       /* bit d set = digit d already used */
 
-static bool solve(char board[9][9]) {
+static int popcount(int x) { int n = 0; for (; x; x &= x - 1) n++; return n; }
+
+static bool solve(char** board) {
     int best_r = -1, best_c = -1, best_count = 10, best_free = 0;
     for (int r = 0; r < 9; r++)
         for (int c = 0; c < 9; c++) {
             if (board[r][c] != '.') continue;
             int free_digits = ~(rows[r] | cols[c] | boxes[r / 3 * 3 + c / 3]) & 0x3FE;   /* bits 1..9 */
-            int count = __builtin_popcount(free_digits);
+            int count = popcount(free_digits);
             if (count < best_count) { best_count = count; best_r = r; best_c = c; best_free = free_digits; }
         }
     if (best_r < 0) return true;                       /* no empty cells left */
@@ -876,7 +944,7 @@ static bool solve(char board[9][9]) {
     return false;
 }
 
-void solve_sudoku(char board[9][9]) {
+void solve_sudoku(char** board, int boardSize, int* boardColSize) {
     for (int i = 0; i < 9; i++) rows[i] = cols[i] = boxes[i] = 0;
     for (int r = 0; r < 9; r++)
         for (int c = 0; c < 9; c++)
@@ -925,6 +993,8 @@ public:
         solve(board);
     }
 };
+
+void solveSudoku(vector<vector<char>>& board) { SudokuSolver().solveSudoku(board); }
 ```
 ```java
 class Solution {

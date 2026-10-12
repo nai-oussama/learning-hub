@@ -4,12 +4,15 @@
   "description": "Three self-paced programs in one site: WebDev Path (zero to full-stack web developer), Gradient (zero to AI engineer) and Big O (data structures and algorithms in five languages).",
   "private": true,
   "scripts": {
-    "build": "node build.js",
+    "build": "node build.js && node tools/dist.js",
     "watch": "node build.js --watch",
     "serve": "node serve.js",
     "start": "node build.js && node serve.js"
   },
   "engines": {
     "node": ">=18"
+  },
+  "dependencies": {
+    "@vercel/sandbox": "^3.7.0"
   }
 }

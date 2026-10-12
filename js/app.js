@@ -925,7 +925,9 @@
       const files = {};
       $$('textarea', el).forEach((t) => (files[t.dataset.lang] = t.value));
       const opts = { title: el.dataset.title, storeKey: `${id}#${i}` };
-      el.replaceWith('python' in files ? createPyPlayground({ ...opts, code: files.python }) : createWebPlayground({ ...opts, files }));
+      const judgeEl = el.nextElementSibling?.matches('script.judge') ? el.nextElementSibling : null;
+      const judge = judgeEl && window.Judge ? JSON.parse(judgeEl.textContent) : null;
+      el.replaceWith('python' in files ? createPyPlayground({ ...opts, code: files.python, judge }) : createWebPlayground({ ...opts, files }));
     });
   }
 
@@ -1051,16 +1053,26 @@ onmessage = async (e) => {
    * Creates a Python editor with an output panel (stdout, errors, last value, matplotlib figures).
    * @param {{title:string, code:string, storeKey:string}} opts
    */
-  function createPyPlayground({ title, code, storeKey }) {
-    const original = code;
-    const edited = typeof S.code[storeKey] === 'string';
+  // Problem playgrounds can also be solved in JavaScript (run in the browser) or C, C++ and Java
+  // (compiled and run on the server by /api/run, for signed-in users). judge.js builds the starter
+  // code and the test harness from the problem's spec, so every language runs the same tests.
+  const PG_LANGS = { python: 'Python', javascript: 'JavaScript', c: 'C', cpp: 'C++', java: 'Java' };
+  const SERVER_LANGS = new Set(['c', 'cpp', 'java']);
+
+  function createPyPlayground({ title, code, storeKey, judge = null }) {
+    const langs = judge ? Object.keys(PG_LANGS) : ['python'];
+    let lang = judge && langs.includes(state.lang) ? state.lang : 'python';
+    const keyFor = (l) => (l === 'python' ? storeKey : `${storeKey}:${l}`);
+    const originalFor = (l) => (l === 'python' ? code : window.Judge.starter(judge, l));
+    let original = originalFor(lang);
+    const edited = typeof S.code[keyFor(lang)] === 'string';
     const root = document.createElement('div');
     root.className = 'pg py-pg';
     root.innerHTML = `
       <div class="pg-bar">
         <span class="pg-title"><span class="pg-dot" aria-hidden="true"></span>${esc(title)}</span>
         <span class="pg-saved">${edited ? 'your edits' : ''}</span>
-        <div class="pg-tabs"><span class="pg-tab active">Python</span></div>
+        <div class="pg-tabs" role="tablist">${langs.map((l) => `<button type="button" role="tab" class="pg-tab${l === lang ? ' active' : ''}" data-lang="${l}" aria-selected="${l === lang}">${PG_LANGS[l]}</button>`).join('')}</div>
         <div class="pg-actions">
           <button type="button" class="btn btn-sm btn-primary run-btn" title="Run (Ctrl/⌘ + Enter)">Run ▸</button>
           <button type="button" class="btn btn-sm reset-btn" title="Restore the original code">Reset</button>
@@ -1078,7 +1090,7 @@ onmessage = async (e) => {
       </div>`;
 
     const ed = $('textarea', root);
-    ed.value = edited ? S.code[storeKey] : code;
+    ed.value = edited ? S.code[keyFor(lang)] : original;
     // Size the editor to the code (13.5px × 1.6 line height + padding), within sensible bounds
     const lines = ed.value.split('\n').length + 1;
     root.style.setProperty('--ed-h', `${Math.min(Math.max(lines, 8), 30) * 21.6 + 28}px`);
@@ -1087,7 +1099,14 @@ onmessage = async (e) => {
     const savedLabel = $('.pg-saved', root);
     let runId = null;
 
-    const emptyMsg = () => { logs.innerHTML = '<div class="pg-log empty">Press Run (or Ctrl/⌘ + Enter) to execute this code with real Python.</div>'; };
+    const EMPTY = {
+      python: 'Press Run (or Ctrl/⌘ + Enter) to execute this code with real Python.',
+      javascript: 'Press Run to test your JavaScript solution. It runs right here in your browser.',
+      server: 'Press Run to compile your solution and run the tests on our server (sign-in required).',
+    };
+    const emptyMsg = () => {
+      logs.innerHTML = `<div class="pg-log empty">${EMPTY[SERVER_LANGS.has(lang) ? 'server' : lang]}</div>`;
+    };
     emptyMsg();
     const add = (cls, text) => {
       $('.empty', logs)?.remove();
@@ -1105,6 +1124,8 @@ onmessage = async (e) => {
     };
 
     function run() {
+      if (lang === 'javascript') return runJs();
+      if (SERVER_LANGS.has(lang)) return runOnServer();
       if (runId) { py.stop(runId); return; }
       logs.innerHTML = '';
       const status = add('status', 'Queued…');
@@ -1138,9 +1159,114 @@ onmessage = async (e) => {
       if (logs.children.length === 1) add('empty', 'Ran with no output. Use print() to see values.');
     }
 
+    // JavaScript: the learner's code plus the test harness, in a throwaway Web Worker with a time limit.
+    let jsWorker = null;
+    function runJs() {
+      if (jsWorker) { jsWorker.terminate(); jsWorker = null; add('warn', 'Stopped.'); setRunning(false); return; }
+      logs.innerHTML = '';
+      const status = add('status', 'Running…');
+      setRunning(true);
+      const started = performance.now();
+      const source = window.Judge.program(judge, 'javascript', ed.value);
+      const shim = `const __fmt = (x) => typeof x === 'string' ? x : (() => { try { return JSON.stringify(x); } catch { return String(x); } })();
+        console.log = console.info = (...a) => postMessage({ t: 'out', s: a.map(__fmt).join(' ') });
+        console.error = console.warn = (...a) => postMessage({ t: 'err', s: a.map(__fmt).join(' ') });`;
+      const url = URL.createObjectURL(new Blob([`${shim}\ntry {\n${source}\n} catch (e) { postMessage({ t: 'err', s: String(e && e.stack || e) }); }\npostMessage({ t: 'done' });`], { type: 'text/javascript' }));
+      const worker = (jsWorker = new Worker(url));
+      const stop = (msg) => {
+        clearTimeout(timer);
+        worker.terminate();
+        URL.revokeObjectURL(url);
+        if (jsWorker === worker) jsWorker = null;
+        if (msg) add('error', msg);
+        status.textContent = `Finished in ${((performance.now() - started) / 1000).toFixed(2)}s`;
+        setRunning(false);
+      };
+      const timer = setTimeout(() => stop('Stopped after 10 seconds: is there an infinite loop?'), 10_000);
+      worker.onmessage = (e) => {
+        if (e.data.t === 'out') add(/^❌/.test(e.data.s) ? 'error' : /^🎉/.test(e.data.s) ? 'result' : '', e.data.s);
+        else if (e.data.t === 'err') add('error', e.data.s);
+        else if (e.data.t === 'done') stop();
+      };
+      worker.onerror = (e) => { e.preventDefault(); stop(`${e.message}${e.lineno ? ` (line ${e.lineno})` : ''}`); };
+    }
+
+    // C, C++ and Java: compiled and run on the server in an isolated sandbox.
+    let serverRun = null;
+    async function runOnServer() {
+      if (serverRun) return;
+      logs.innerHTML = '';
+      if (!sb) { add('warn', 'Running C, C++ and Java needs the account features, which aren\'t set up on this copy of the site.'); return; }
+      if (!user) {
+        add('warn', `Sign in to run ${PG_LANGS[lang]} on our server. Python and JavaScript run right here, no sign-in needed.`);
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'btn btn-sm pg-signin'; b.textContent = 'Sign in';
+        b.addEventListener('click', () => openAuth('signin'));
+        logs.appendChild(b);
+        return;
+      }
+      const status = add('status', `Compiling and running your ${PG_LANGS[lang]} code…`);
+      setRunning(true);
+      runBtn.disabled = true;
+      serverRun = true;
+      try {
+        const { data } = await sb.auth.getSession();
+        const resp = await fetch('/api/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session?.access_token || ''}` },
+          body: JSON.stringify({ lang, code: window.Judge.program(judge, lang, ed.value) }),
+        });
+        const r = await resp.json().catch(() => ({ error: 'The code runner sent an unexpected response.' }));
+        if (!resp.ok || r.error) { status.remove(); add('error', r.error || `The code runner returned ${resp.status}.`); return; }
+        status.textContent = `${r.phase === 'compile' ? 'Compilation failed' : 'Finished'} in ${(r.ms / 1000).toFixed(1)}s${r.runsLeft != null ? ` · ${r.runsLeft} server runs left this hour` : ''}`;
+        if (r.phase === 'compile') { add('error', r.output); return; }
+        if (r.warnings) add('warn', r.warnings);
+        for (const line of (r.stdout || '').split('\n')) {
+          if (line) add(/^❌/.test(line) ? 'error' : /^🎉/.test(line) ? 'result' : '', line);
+        }
+        if (r.stderr) add('error', r.stderr);
+        if (r.timedOut) add('error', 'Stopped after 10 seconds: is there an infinite loop, or is the solution too slow?');
+        else if (r.exitCode && !r.stderr) add('error', `The program crashed (exit code ${r.exitCode}). Look for an out-of-bounds index or a null pointer.`);
+      } catch {
+        status.remove();
+        add('error', 'Couldn\'t reach the code runner. Check your connection and try again.');
+      } finally {
+        serverRun = null;
+        runBtn.disabled = false;
+        setRunning(false);
+      }
+    }
+
+    function switchLang(next) {
+      if (next === lang) return;
+      if (jsWorker) { jsWorker.terminate(); jsWorker = null; setRunning(false); }
+      lang = next;
+      original = originalFor(lang);
+      const saved = S.code[keyFor(lang)];
+      ed.value = typeof saved === 'string' ? saved : original;
+      savedLabel.textContent = typeof saved === 'string' ? 'your edits' : '';
+      ed.setAttribute('aria-label', `${PG_LANGS[lang]} editor`);
+      $$('.pg-tab', root).forEach((t) => { t.classList.toggle('active', t.dataset.lang === lang); t.setAttribute('aria-selected', String(t.dataset.lang === lang)); });
+      const openBtn = $('.open-btn', root);
+      if (openBtn) openBtn.hidden = lang !== 'python';
+      emptyMsg();
+    }
+    if (judge) {
+      root._switchLang = switchLang;
+      $$('.pg-tab', root).forEach((t) => t.addEventListener('click', () => {
+        const top = t.getBoundingClientRect().top;
+        state.lang = t.dataset.lang;            // the same preference as the lessons' code tabs
+        save(true, false);
+        $$('.py-pg').forEach((pg) => pg._switchLang?.(state.lang));   // every problem on the page follows
+        $$('.code-tabs').forEach((g) => g.querySelector(`[data-lang="${state.lang}"]`)?.click());
+        window.scrollBy(0, t.getBoundingClientRect().top - top);       // keep the clicked tab in place
+      }));
+      if (lang !== 'python') { const openBtn = $('.open-btn', root); if (openBtn) openBtn.hidden = true; }
+    }
+
     const persist = () => {
       const changed = ed.value !== original;
-      if (changed) S.code[storeKey] = ed.value; else delete S.code[storeKey];
+      if (changed) S.code[keyFor(lang)] = ed.value; else delete S.code[keyFor(lang)];
       savedLabel.textContent = changed ? 'your edits · saved' : '';
       save();
     };
@@ -1160,7 +1286,8 @@ onmessage = async (e) => {
         const lineStart = value.lastIndexOf('\n', s - 1) + 1;
         const before = value.slice(lineStart, s);
         const indent = before.match(/^[ \t]*/)[0];
-        const extra = /:\s*(#.*)?$/.test(before) ? '    ' : '';
+        const opens = lang === 'python' ? /:\s*(#.*)?$/ : /[{(\[]\s*$/;
+        const extra = opens.test(before) ? '    ' : '';
         if (indent || extra) {
           e.preventDefault();
           ed.setRangeText('\n' + indent + extra, s, ed.selectionEnd, 'end');

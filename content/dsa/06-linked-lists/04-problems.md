@@ -45,6 +45,11 @@ for a, b, want in tests:
     print("✅" if got == want else "❌", f"merge({a}, {b}) = {got}, expected {want}")
 ```
 
+
+
+```judge
+{"py":"merge_two_lists","params":[["a","ListNode"],["b","ListNode"]],"returns":"ListNode","cases":[{"args":[[1,2,4],[1,3,4]],"expected":"[1,1,2,3,4,4]","label":"a=[1,2,4], b=[1,3,4]"},{"args":[[],[]],"expected":"[]","label":"a=[], b=[]"},{"args":[[],[0]],"expected":"[0]","label":"a=[], b=[0]"},{"args":[[5],[1,2,3]],"expected":"[1,2,3,5]","label":"a=[5], b=[1,2,3]"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -70,7 +75,7 @@ def merge_two_lists(a, b):
 ```c
 #include <stddef.h>
 
-typedef struct ListNode { int val; struct ListNode *next; } ListNode;
+/* struct ListNode (typedef ListNode) is already defined: { int val; struct ListNode *next; } */
 
 ListNode *merge_two_lists(ListNode *a, ListNode *b) {
     ListNode dummy = {0, NULL}, *tail = &dummy;
@@ -84,7 +89,7 @@ ListNode *merge_two_lists(ListNode *a, ListNode *b) {
 }
 ```
 ```cpp
-struct ListNode { int val; ListNode* next; };
+// ListNode is already defined: { int val; ListNode* next; } with constructors ListNode(x) and ListNode(x, next)
 
 ListNode* mergeTwoLists(ListNode* a, ListNode* b) {
     ListNode dummy{0, nullptr};
@@ -99,7 +104,7 @@ ListNode* mergeTwoLists(ListNode* a, ListNode* b) {
 }
 ```
 ```java
-class ListNode { int val; ListNode next; ListNode(int v) { val = v; } }
+// ListNode is already defined: class ListNode { int val; ListNode next; ListNode(int val); ListNode(int val, ListNode next); }
 
 class Solution {
     static ListNode mergeTwoLists(ListNode a, ListNode b) {
@@ -158,6 +163,11 @@ for values, want in tests:
     print("✅" if got == want else "❌", f"is_palindrome({values}) = {got}, expected {want}")
 ```
 
+
+
+```judge
+{"py":"is_palindrome","params":[["head","ListNode"]],"returns":"bool","cases":[{"args":[[1,2,2,1]],"expected":"true","label":"head=[1,2,2,1]"},{"args":[[1,2]],"expected":"false","label":"head=[1,2]"},{"args":[[1]],"expected":"true","label":"head=[1]"},{"args":[[]],"expected":"true","label":"head=[]"},{"args":[[1,2,3,2,1]],"expected":"true","label":"head=[1,2,3,2,1]"},{"args":[[1,2,3,1]],"expected":"false","label":"head=[1,2,3,1]"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -187,7 +197,7 @@ def is_palindrome(head):
 #include <stdbool.h>
 #include <stddef.h>
 
-typedef struct ListNode { int val; struct ListNode *next; } ListNode;
+/* struct ListNode (typedef ListNode) is already defined: { int val; struct ListNode *next; } */
 
 bool is_palindrome(ListNode *head) {
     ListNode *slow = head, *fast = head;
@@ -200,7 +210,7 @@ bool is_palindrome(ListNode *head) {
 }
 ```
 ```cpp
-struct ListNode { int val; ListNode* next; };
+// ListNode is already defined: { int val; ListNode* next; } with constructors ListNode(x) and ListNode(x, next)
 
 bool isPalindrome(ListNode* head) {
     ListNode *slow = head, *fast = head;
@@ -213,7 +223,7 @@ bool isPalindrome(ListNode* head) {
 }
 ```
 ```java
-class ListNode { int val; ListNode next; ListNode(int v) { val = v; } }
+// ListNode is already defined: class ListNode { int val; ListNode next; ListNode(int val); ListNode(int val, ListNode next); }
 
 class Solution {
     static boolean isPalindrome(ListNode head) {
@@ -276,6 +286,11 @@ for values, n, want in tests:
     print("✅" if got == want else "❌", f"remove_nth_from_end({values}, {n}) = {got}, expected {want}")
 ```
 
+
+
+```judge
+{"py":"remove_nth_from_end","params":[["head","ListNode"],["n","int"]],"returns":"ListNode","cases":[{"args":[[1,2,3,4,5],2],"expected":"[1,2,3,5]","label":"head=[1,2,3,4,5], n=2"},{"args":[[1],1],"expected":"[]","label":"head=[1], n=1"},{"args":[[1,2],1],"expected":"[1]","label":"head=[1,2], n=1"},{"args":[[1,2],2],"expected":"[2]","label":"head=[1,2], n=2"},{"args":[[1,2,3],3],"expected":"[2,3]","label":"head=[1,2,3], n=3"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -300,7 +315,7 @@ def remove_nth_from_end(head, n):
 ```c
 #include <stddef.h>
 
-typedef struct ListNode { int val; struct ListNode *next; } ListNode;
+/* struct ListNode (typedef ListNode) is already defined: { int val; struct ListNode *next; } */
 
 ListNode *remove_nth_from_end(ListNode *head, int n) {
     ListNode dummy = {0, head}, *lead = &dummy, *trail = &dummy;
@@ -311,7 +326,7 @@ ListNode *remove_nth_from_end(ListNode *head, int n) {
 }
 ```
 ```cpp
-struct ListNode { int val; ListNode* next; };
+// ListNode is already defined: { int val; ListNode* next; } with constructors ListNode(x) and ListNode(x, next)
 
 ListNode* removeNthFromEnd(ListNode* head, int n) {
     ListNode dummy{0, head};
@@ -323,7 +338,7 @@ ListNode* removeNthFromEnd(ListNode* head, int n) {
 }
 ```
 ```java
-class ListNode { int val; ListNode next; ListNode(int v) { val = v; } }
+// ListNode is already defined: class ListNode { int val; ListNode next; ListNode(int val); ListNode(int val, ListNode next); }
 
 class Solution {
     static ListNode removeNthFromEnd(ListNode head, int n) {
@@ -391,6 +406,11 @@ for a, b, want in tests:
     print("✅" if got == want else "❌", f"add({a}, {b}) = {got}, expected {want}")
 ```
 
+
+
+```judge
+{"py":"add_two_numbers","params":[["a","ListNode"],["b","ListNode"]],"returns":"ListNode","cases":[{"args":[[2,4,3],[5,6,4]],"expected":"[7,0,8]","label":"a=[2,4,3], b=[5,6,4]"},{"args":[[0],[0]],"expected":"[0]","label":"a=[0], b=[0]"},{"args":[[9,9,9,9,9,9,9],[9,9,9,9]],"expected":"[8,9,9,9,0,0,0,1]","label":"a=[9,9,9,9,9,9,9], b=[9,9,9,9]"},{"args":[[5],[5]],"expected":"[0,1]","label":"a=[5], b=[5]"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -417,7 +437,7 @@ def add_two_numbers(a, b):
 ```c
 #include <stdlib.h>
 
-typedef struct ListNode { int val; struct ListNode *next; } ListNode;
+/* struct ListNode (typedef ListNode) is already defined: { int val; struct ListNode *next; } */
 
 ListNode *add_two_numbers(ListNode *a, ListNode *b) {
     ListNode dummy = {0, NULL}, *tail = &dummy;
@@ -436,7 +456,7 @@ ListNode *add_two_numbers(ListNode *a, ListNode *b) {
 }
 ```
 ```cpp
-struct ListNode { int val; ListNode* next; ListNode(int v) : val(v), next(nullptr) {} };
+// ListNode is already defined: { int val; ListNode* next; } with constructors ListNode(x) and ListNode(x, next)
 
 ListNode* addTwoNumbers(ListNode* a, ListNode* b) {
     ListNode dummy(0);
@@ -454,7 +474,7 @@ ListNode* addTwoNumbers(ListNode* a, ListNode* b) {
 }
 ```
 ```java
-class ListNode { int val; ListNode next; ListNode(int v) { val = v; } }
+// ListNode is already defined: class ListNode { int val; ListNode next; ListNode(int val); ListNode(int val, ListNode next); }
 
 class Solution {
     static ListNode addTwoNumbers(ListNode a, ListNode b) {
@@ -532,6 +552,11 @@ for values, k, want in tests:
     print("✅" if got == want else "❌", f"reverse_k_group({values}, {k}) = {got}, expected {want}")
 ```
 
+
+
+```judge
+{"py":"reverse_k_group","params":[["head","ListNode"],["k","int"]],"returns":"ListNode","cases":[{"args":[[1,2,3,4,5],2],"expected":"[2,1,4,3,5]","label":"head=[1,2,3,4,5], k=2"},{"args":[[1,2,3,4,5],3],"expected":"[3,2,1,4,5]","label":"head=[1,2,3,4,5], k=3"},{"args":[[1,2,3,4,5],1],"expected":"[1,2,3,4,5]","label":"head=[1,2,3,4,5], k=1"},{"args":[[1,2,3,4,5,6],3],"expected":"[3,2,1,6,5,4]","label":"head=[1,2,3,4,5,6], k=3"},{"args":[[1],2],"expected":"[1]","label":"head=[1], k=2"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -563,7 +588,7 @@ def reverse_k_group(head, k):
 ```c
 #include <stddef.h>
 
-typedef struct ListNode { int val; struct ListNode *next; } ListNode;
+/* struct ListNode (typedef ListNode) is already defined: { int val; struct ListNode *next; } */
 
 ListNode *reverse_k_group(ListNode *head, int k) {
     ListNode dummy = {0, head}, *group_prev = &dummy;
@@ -580,7 +605,7 @@ ListNode *reverse_k_group(ListNode *head, int k) {
 }
 ```
 ```cpp
-struct ListNode { int val; ListNode* next; };
+// ListNode is already defined: { int val; ListNode* next; } with constructors ListNode(x) and ListNode(x, next)
 
 ListNode* reverseKGroup(ListNode* head, int k) {
     ListNode dummy{0, head};
@@ -598,7 +623,7 @@ ListNode* reverseKGroup(ListNode* head, int k) {
 }
 ```
 ```java
-class ListNode { int val; ListNode next; ListNode(int v) { val = v; } }
+// ListNode is already defined: class ListNode { int val; ListNode next; ListNode(int val); ListNode(int val, ListNode next); }
 
 class Solution {
     static ListNode reverseKGroup(ListNode head, int k) {
@@ -684,6 +709,11 @@ for lists, want in tests:
     print("✅" if got == want else "❌", f"merge_k_lists({label}) -> {got if len(got) < 20 else str(len(got)) + ' nodes'}")
 ```
 
+
+
+```judge
+{"py":"merge_k_lists","params":[["lists","ListNode[]"]],"returns":"ListNode","cases":[{"args":[[[1,4,5],[1,3,4],[2,6]]],"expected":"[1,1,2,3,4,4,5,6]","label":"lists=[[1,4,5],[1,3,4],[2,6]]"},{"args":[[]],"expected":"[]","label":"lists=[]"},{"args":[[[]]],"expected":"[]","label":"lists=[[]]"},{"args":[[[],[1],[]]],"expected":"[1]","label":"lists=[[],[1],[]]"},{"args":[[[149,178,358,402,465,470,722,749,789,974],[49,199,367,478,552,595,867,930,946,988],[151,173,186,366,567,622,630,676,692,729],[79,220,467,705,713,731,736,752,837,956],[6,20,202,233,338,400,749,789,892,982],[2,111,319,357,536,594,605,809,899,974],[17,58,487,490,539,568,727,840,922,964],[252,435,494,595,634,673,744,781,784,995],[86,133,283,387,394,677,732,745,835,901],[59,103,233,234,286,460,470,509,514,560],[253,280,397,421,493,614,730,813,841,956],[198,217,323,407,426,505,847,943,965,971],[306,431,476,492,593,634,682,716,852,923],[18,31,281,356,489,563,669,739,831,888],[48,100,246,249,344,576,639,641,681,986],[114,116,201,290,342,550,772,796,893,917],[8,123,305,559,614,661,739,763,770,841],[162,168,185,214,245,409,416,571,718,863],[18,101,186,300,319,370,647,719,728,786],[184,292,551,566,681,756,772,802,948,953],[193,253,527,603,650,687,751,916,967,975],[89,180,223,407,597,629,640,818,894,936],[72,218,309,375,522,611,747,892,931,952],[53,89,110,272,274,417,787,858,895,922],[5,60,181,284,286,426,561,970,983,988],[185,227,248,308,580,613,754,827,848,921],[61,179,253,467,483,586,591,609,660,901],[24,30,45,100,274,577,594,638,842,934],[29,137,157,242,372,415,494,523,869,962],[47,278,532,600,711,800,888,905,909,934]]],"expected":"[2,5,6,8,17,18,18,20,24,29,30,31,45,47,48,49,53,58,59,60,61,72,79,86,89,89,100,100,101,103,110,111,114,116,123,133,137,149,151,157,162,168,173,178,179,180,181,184,185,185,186,186,193,198,199,201,202,214,217,218,220,223,227,233,233,234,242,245,246,248,249,252,253,253,253,272,274,274,278,280,281,283,284,286,286,290,292,300,305,306,308,309,319,319,323,338,342,344,356,357,358,366,367,370,372,375,387,394,397,400,402,407,407,409,415,416,417,421,426,426,431,435,460,465,467,467,470,470,476,478,483,487,489,490,492,493,494,494,505,509,514,522,523,527,532,536,539,550,551,552,559,560,561,563,566,567,568,571,576,577,580,586,591,593,594,594,595,595,597,600,603,605,609,611,613,614,614,622,629,630,634,634,638,639,640,641,647,650,660,661,669,673,676,677,681,681,682,687,692,705,711,713,716,718,719,722,727,728,729,730,731,732,736,739,739,744,745,747,749,749,751,752,754,756,763,770,772,772,781,784,786,787,789,789,796,800,802,809,813,818,827,831,835,837,840,841,841,842,847,848,852,858,863,867,869,888,888,892,892,893,894,895,899,901,901,905,909,916,917,921,922,922,923,930,931,934,934,936,943,946,948,952,953,956,956,962,964,965,967,970,971,974,974,975,982,983,986,988,988,995]","label":"lists=[[149,178,358,402,465,470,722,749,789,974],[49,…"}]}
+```
 - [ ] I solved it
 
 :::hint
@@ -719,7 +749,7 @@ def merge_k_lists(lists):
 ```c
 #include <stddef.h>
 
-typedef struct ListNode { int val; struct ListNode *next; } ListNode;
+/* struct ListNode (typedef ListNode) is already defined: { int val; struct ListNode *next; } */
 
 static ListNode *merge_two(ListNode *a, ListNode *b) {
     ListNode dummy = {0, NULL}, *tail = &dummy;
@@ -744,7 +774,7 @@ ListNode *merge_k_lists(ListNode **lists, int k) {
 #include <vector>
 using namespace std;
 
-struct ListNode { int val; ListNode* next; };
+// ListNode is already defined: { int val; ListNode* next; } with constructors ListNode(x) and ListNode(x, next)
 
 ListNode* mergeTwo(ListNode* a, ListNode* b) {
     ListNode dummy{0, nullptr};
@@ -768,7 +798,7 @@ ListNode* mergeKLists(vector<ListNode*>& lists) {
 }
 ```
 ```java
-class ListNode { int val; ListNode next; ListNode(int v) { val = v; } }
+// ListNode is already defined: class ListNode { int val; ListNode next; ListNode(int val); ListNode(int val, ListNode next); }
 
 class Solution {
     static ListNode mergeKLists(ListNode[] lists) {
