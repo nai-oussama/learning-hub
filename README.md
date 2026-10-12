@@ -1,13 +1,14 @@
 # Pathways
 
-One site, two complete self-paced programs. Learners choose which one to follow on the home page, and can switch at any time.
+One site, three complete self-paced programs. Learners choose which one to follow on the home page, and can switch at any time.
 
 | Program | Track | Content |
 |---|---|---|
 | **WebDev Path** | Web development: HTML → CSS → JavaScript → Git → Node.js → Express → SQL → auth → React → deployment | 13 modules · 66 lessons · 13 projects |
 | **Gradient** | AI engineering: Python → NumPy/pandas → math for ML → machine learning → neural networks → PyTorch → transformers → LLM apps → deployment | 12 modules · 55 lessons · 12 projects |
+| **Big O** | Data structures & algorithms in Python, C, C++, Java and JavaScript: complexity → recursion → arrays & strings → hashing → linked lists → stacks & queues → sorting & binary search → trees → heaps & tries → graphs → dynamic programming → greedy, backtracking & bits → interviews | 14 modules · 64 lessons (incl. 14 problem sets with 88 easy/medium/hard problems) · 14 projects |
 
-Each program keeps its own look (WebDev Path: cobalt and amber; Gradient: teal and violet), its own playgrounds (HTML/CSS/JS, real SQLite and React for web; real Python with NumPy, pandas, matplotlib and scikit-learn for AI), and its own progress, notes and saved code.
+Each program keeps its own look (WebDev Path: cobalt and amber; Gradient: teal and violet; Big O: berry and cyan), its own playgrounds (HTML/CSS/JS, real SQLite and React for web; real Python with NumPy, pandas, matplotlib and scikit-learn for AI and algorithms), and its own progress, notes and saved code.
 
 ## Run it
 
@@ -48,6 +49,7 @@ content/
   programs.json          the programs: id, name, tagline, home-page copy, playground type, math on/off
   web/                   WebDev Path: curriculum.json + one folder per module
   ai/                    Gradient:    curriculum.json + one folder per module
+  dsa/                   Big O:       curriculum.json + one folder per module
 ```
 
 ## Routes
@@ -59,7 +61,32 @@ content/
 Lessons are Markdown with frontmatter, callouts, quizzes, checklists and playgrounds. The full syntax is documented in each original project's README; it's unchanged here. Two differences by program:
 
 - **Playgrounds:** a block with `--- html` / `--- css` / `--- js` / `--- sql` / `--- jsx` sections becomes a web playground; any other playground block is Python.
-- **Math:** `$…$` and `$$…$$` are rendered with KaTeX only in programs with `"math": true` in `programs.json` (Gradient), so dollar signs in other programs stay literal.
+- **Math:** `$…$` and `$$…$$` are rendered with KaTeX only in programs with `"math": true` in `programs.json` (Gradient, Big O), so dollar signs in other programs stay literal.
+
+Big O adds a few block types (they work in every program):
+
+~~~text
+:::code                        the same code in several languages, shown as tabs;
+```python                      one fenced block per language. The learner's chosen
+...                            language is remembered on that device and applied
+```                            to every tab group on the site.
+```cpp
+...
+```
+:::
+
+:::easy Two Sum                a problem card (also :::medium and :::hard).
+...statement, playground...    ::: blocks can nest, so a problem can contain
+:::hint                        a collapsible :::hint and :::solution, and the
+...                            solution can contain a :::code tab group.
+:::
+:::solution
+...
+:::
+:::
+~~~
+
+Problem playgrounds put their tests after a `# ---- tests ----` line and print ✅ or ❌ per case.
 
 ## Adding a program
 

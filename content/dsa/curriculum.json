@@ -1,0 +1,48 @@
+{
+  "phases": [
+    {
+      "title": "Foundations",
+      "description": "Set up your language, learn a reliable way to attack any problem, and learn to measure how fast code is before you write it.",
+      "modules": [
+        { "folder": "01-getting-started", "title": "Getting Started", "icon": "🧭", "description": "What data structures and algorithms are, setting up C, C++, Python, Java or JavaScript, and a step-by-step method for solving problems." },
+        { "folder": "02-complexity", "title": "Complexity & Big O", "icon": "📈", "description": "Big O notation, analysing loops and functions, space complexity, amortized cost, and predicting what will run in time." },
+        { "folder": "03-recursion", "title": "Recursion", "icon": "🪆", "description": "Functions that call themselves: base cases, the call stack, recursion trees, divide and conquer, and memoization." }
+      ]
+    },
+    {
+      "title": "Linear Data Structures",
+      "description": "The structures behind almost every program: arrays and strings, hash tables, linked lists, stacks and queues, and the patterns that make them fast.",
+      "modules": [
+        { "folder": "04-arrays-strings", "title": "Arrays & Strings", "icon": "🔢", "description": "Memory layout, dynamic arrays, strings in every language, and the two pointers, sliding window and prefix sum patterns." },
+        { "folder": "05-hashing", "title": "Hash Tables", "icon": "#️⃣", "description": "How hashing works, collisions, maps and sets in each language, and the counting and lookup patterns they unlock." },
+        { "folder": "06-linked-lists", "title": "Linked Lists", "icon": "🔗", "description": "Nodes and pointers, singly and doubly linked lists, the dummy-node and fast/slow pointer techniques, and an LRU cache." },
+        { "folder": "07-stacks-queues", "title": "Stacks & Queues", "icon": "🥞", "description": "LIFO and FIFO, deques, matching brackets, evaluating expressions, and monotonic stacks and queues." }
+      ]
+    },
+    {
+      "title": "Sorting & Searching",
+      "description": "The classic algorithms every programmer should be able to write from memory, and binary search, the most useful idea in the course.",
+      "modules": [
+        { "folder": "08-sorting-searching", "title": "Sorting & Binary Search", "icon": "🔍", "description": "Simple sorts, merge sort, quicksort, counting sort, built-in sorts in each language, and binary search on arrays and answers." }
+      ]
+    },
+    {
+      "title": "Trees & Graphs",
+      "description": "Hierarchies and networks: binary trees and BSTs, heaps and priority queues, tries, and the graph algorithms behind maps, networks and schedulers.",
+      "modules": [
+        { "folder": "09-trees", "title": "Trees & Binary Search Trees", "icon": "🌳", "description": "Binary trees, depth-first and breadth-first traversals, binary search trees, and why balanced trees matter." },
+        { "folder": "10-heaps-tries", "title": "Heaps & Tries", "icon": "⛰️", "description": "Binary heaps, priority queues in each language, top-k and merging patterns, and tries for prefix search." },
+        { "folder": "11-graphs", "title": "Graphs", "icon": "🕸️", "description": "Representations, BFS and DFS, topological sort, Dijkstra's shortest paths, union-find, and minimum spanning trees." }
+      ]
+    },
+    {
+      "title": "Advanced Techniques",
+      "description": "The techniques that crack the hardest problems, and how to use everything in interviews and competitions.",
+      "modules": [
+        { "folder": "12-dynamic-programming", "title": "Dynamic Programming", "icon": "🧠", "description": "Memoization and tabulation, 1D and 2D DP, subsequences, edit distance, knapsack, and how to find the recurrence." },
+        { "folder": "13-greedy-backtracking", "title": "Greedy, Backtracking & Bits", "icon": "♟️", "description": "Greedy choices and when they work, backtracking through subsets, permutations and boards, and bit manipulation." },
+        { "folder": "14-interview-prep", "title": "Interviews & Beyond", "icon": "🚀", "description": "A pattern cheat sheet, how coding interviews work, competitive programming, and a final mixed problem set." }
+      ]
+    }
+  ]
+}

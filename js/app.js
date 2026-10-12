@@ -1,5 +1,5 @@
 /* =========================================================
-   Pathways — one app, several learning programs (WebDev Path, Gradient)
+   Pathways — one app, several learning programs (WebDev Path, Gradient, Big O)
    Routes (hash based so it works from file://):
      #/                            choose a program
      #/:program                    program home
@@ -33,7 +33,7 @@
   const LEGACY_KEYS = { web: 'webdev-path:v1', ai: 'gradient-ai:v1' };   // the standalone sites' storage
   const PROGRAMS = ALL.programs;
   const progDefaults = () => ({ done: {}, tasks: {}, notes: {}, quiz: {}, code: {}, last: null });
-  const defaults = () => ({ theme: null, owner: null, updatedAt: 0, p: Object.fromEntries(PROGRAMS.map((id) => [id, progDefaults()])) });
+  const defaults = () => ({ theme: null, lang: null, owner: null, updatedAt: 0, p: Object.fromEntries(PROGRAMS.map((id) => [id, progDefaults()])) });
   let user = null;     // the signed-in account, if any (see "accounts" below)
   let state = defaults();
   let imported = false;
@@ -457,8 +457,8 @@
       programLink.innerHTML = `<span aria-hidden="true">${C.icon}</span><span class="program-name">${esc(C.name)}</span>`;
       programLink.setAttribute('aria-label', `${C.name} home`);
     }
-    $('#footer-loop').textContent = prog ? C.home.footer : 'two programs · one place to learn';
-    document.title = prog ? `${C.name} · ${C.track} | Pathways` : 'Pathways · Learn web development or AI engineering';
+    $('#footer-loop').textContent = prog ? C.home.footer : 'three programs · one place to learn';
+    document.title = prog ? `${C.name} · ${C.track} | Pathways` : 'Pathways · Learn web development, AI engineering or algorithms';
     searchInput.placeholder = prog ? `Search ${C.name}…` : 'Search all lessons…';
   }
 
@@ -561,7 +561,7 @@
       <div class="container picker">
         <header class="picker-head">
           <h1>What do you want to build?</h1>
-          <p class="lead">Two complete programs, from zero to job-ready. Pick one to start. You can switch at any time, and your progress in each is saved separately.</p>
+          <p class="lead">Three complete programs, from zero to job-ready. Pick one to start. You can switch at any time, and your progress in each is saved separately.</p>
         </header>
         <div class="program-grid">${cards}</div>
       </div>`;
@@ -841,6 +841,24 @@
       try { await navigator.clipboard.writeText(code); btn.textContent = 'Copied!'; } catch { btn.textContent = 'Press ⌘/Ctrl+C'; }
       setTimeout(() => (btn.textContent = 'Copy'), 1500);
     }));
+
+    // the same code in several languages: show the learner's language everywhere, and remember their pick
+    const showLang = (group, lang) => {
+      const tabs = $$('[role=tab]', group);
+      const pick = tabs.find((t) => t.dataset.lang === lang) || tabs[0];
+      tabs.forEach((t) => t.setAttribute('aria-selected', String(t === pick)));
+      $$('.code-tab', group).forEach((p) => (p.hidden = p.dataset.lang !== pick.dataset.lang));
+    };
+    $$('.code-tabs', root).forEach((group) => {
+      showLang(group, state.lang);
+      $$('[role=tab]', group).forEach((tab) => tab.addEventListener('click', () => {
+        const top = tab.getBoundingClientRect().top;
+        state.lang = tab.dataset.lang;
+        save(true, false);                                  // a per-device preference, like the theme
+        $$('.code-tabs').forEach((g) => showLang(g, state.lang));
+        window.scrollBy(0, tab.getBoundingClientRect().top - top);   // keep the clicked tab where it was
+      }));
+    });
 
     // quizzes
     $$('.quiz', root).forEach((quiz, quizIdx) => {

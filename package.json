@@ -1,7 +1,7 @@
 {
   "name": "pathways",
   "version": "1.0.0",
-  "description": "Two self-paced programs in one site: WebDev Path (zero to full-stack web developer) and Gradient (zero to AI engineer).",
+  "description": "Three self-paced programs in one site: WebDev Path (zero to full-stack web developer), Gradient (zero to AI engineer) and Big O (data structures and algorithms in five languages).",
   "private": true,
   "scripts": {
     "build": "node build.js",

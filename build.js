@@ -20,6 +20,7 @@ const LANG_LABELS = {
   html: 'HTML', css: 'CSS', js: 'JavaScript', javascript: 'JavaScript', jsx: 'JSX',
   python: 'Python', py: 'Python', json: 'JSON', yaml: 'YAML', toml: 'TOML',
   bash: 'Terminal', sh: 'Terminal', sql: 'SQL', text: 'Text', env: '.env', dockerfile: 'Dockerfile',
+  c: 'C', cpp: 'C++', java: 'Java', go: 'Go', rust: 'Rust', csharp: 'C#', kotlin: 'Kotlin',
 };
 const HLJS_LANG = {
   jsx: 'javascript', js: 'javascript', py: 'python', sh: 'bash', env: 'bash', text: 'plaintext', toml: 'ini', dockerfile: 'bash',
@@ -156,7 +157,34 @@ function renderPlayground(info, src) {
 const CALLOUTS = {
   tip: '💡', note: '📝', warning: '⚠️', exercise: '🏋️', challenge: '🚀', info: 'ℹ️', recap: '✅',
 };
+
+// :::code holds the same code in several languages (one fenced block each) and becomes a tab group.
+// The app shows the learner's preferred language and remembers their choice.
+function renderCodeTabs(body, ctx) {
+  const blocks = [];
+  const re = /^```(\w+)[^\n]*\n([\s\S]*?)^```\s*$/gm;
+  let m;
+  while ((m = re.exec(body))) blocks.push({ lang: m[1], code: m[2].replace(/\n$/, '') });
+  if (!blocks.length) { warnings.push(`${ctx.file}: :::code block without any fenced code`); return ''; }
+  return `<div class="code-tabs"><div class="code-tabs-bar" role="tablist">` +
+    blocks.map((b, i) => `<button type="button" role="tab" data-lang="${b.lang}" aria-selected="${i === 0}">${escapeHtml(LANG_LABELS[b.lang] || b.lang)}</button>`).join('') +
+    `</div>` + blocks.map((b, i) => `<div class="code-tab" data-lang="${b.lang}"${i ? ' hidden' : ''}>${renderCode(b.lang, '', b.code)}</div>`).join('') + `</div>`;
+}
+
+// Practice problems: :::easy / :::medium / :::hard <title>, with :::hint and :::solution blocks inside.
+const LEVELS = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
+
 function renderCallout(type, title, body, ctx) {
+  if (type === 'code') return renderCodeTabs(body, ctx);
+  if (LEVELS[type]) {
+    return `<section class="problem problem-${type}"><header class="problem-head"><span class="level level-${type}">${LEVELS[type]}</span>` +
+      `<h3 id="${slugify(title)}">${inline(title)}</h3></header><div class="problem-body">${renderBlocks(body, ctx)}</div></section>`;
+  }
+  if (type === 'hint' || type === 'solution') {
+    const label = title || (type === 'hint' ? 'Hint' : 'Solution');
+    return `<details class="reveal reveal-${type}"><summary>${type === 'hint' ? '💡' : '🔓'} ${inline(label)}</summary>` +
+      `<div class="reveal-body">${renderBlocks(body, ctx)}</div></details>`;
+  }
   const icon = CALLOUTS[type] || '📌';
   const defaultTitle = { tip: 'Tip', note: 'Note', warning: 'Watch out', exercise: 'Exercise', challenge: 'Challenge', info: 'Info', recap: 'Recap' }[type] || type;
   return `<div class="callout callout-${type}"><div class="callout-title">${icon} ${inline(title || defaultTitle)}</div>` +
@@ -251,9 +279,18 @@ function renderBlocks(src, ctx) {
     }
 
     if ((m = line.match(/^:::(\w+)\s*(.*)$/))) {
+      // ::: blocks can nest (a :::solution inside a :::hard problem); fenced code inside is skipped over.
       const buf = [];
+      let depth = 1, fence = false;
       i++;
-      while (i < lines.length && !/^:::\s*$/.test(lines[i])) buf.push(lines[i++]);
+      while (i < lines.length) {
+        const l = lines[i];
+        if (/^\s*```/.test(l)) fence = !fence;
+        else if (!fence && /^:::\w+/.test(l)) depth++;
+        else if (!fence && /^:::\s*$/.test(l) && --depth === 0) break;
+        buf.push(l);
+        i++;
+      }
       i++;
       out.push(renderCallout(m[1], m[2], buf.join('\n'), ctx));
       continue;

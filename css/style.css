@@ -1,7 +1,7 @@
 /* =========================================================
    Pathways — styles
-   Three token sets: a neutral one for the program picker, and one per program
-   (WebDev Path: cobalt + amber; Gradient: teal + violet). A program's tokens apply to
+   A neutral token set for the program picker, and one per program
+   (WebDev Path: cobalt + amber; Gradient: teal + violet; Big O: berry + cyan). A program's tokens apply to
    [data-program] — set on <html> inside a program, and on each card in the picker.
    ========================================================= */
 
@@ -124,6 +124,46 @@
 }
 
 
+[data-program="dsa"] {
+  --bg: #f7f5f6;
+  --bg-elev: #ffffff;
+  --bg-soft: #efebee;
+  --text: #17121a;
+  --text-soft: #554b58;
+  --text-faint: #938a96;
+  --border: #e6e0e6;
+  --primary: #c2255c;
+  --primary-soft: #fce6ee;
+  --primary-text: #ffffff;
+  --accent: #0b8bb0;
+  --accent-soft: #dff2f8;
+  --success: #12a150;
+  --success-soft: #e3f6ea;
+  --danger: #e0393e;
+  --danger-soft: #fdeceb;
+  --warning: #b97800;
+  --warning-soft: #fff4dc;
+  --code-bg: #f8f6f8;
+  --code-text: #221b25;
+  --editor-bg: #120e14;
+  --editor-text: #ece6ee;
+  --grid: rgba(23, 18, 26, .06);
+  --shadow: 0 1px 2px rgba(40, 15, 35, .04), 0 8px 24px -10px rgba(40, 15, 35, .12);
+  --shadow-lg: 0 24px 60px -24px rgba(110, 20, 60, .26);
+  /* syntax */
+  --hl-keyword: #c2255c;
+  --hl-string: #0f8a47;
+  --hl-number: #c2410c;
+  --hl-comment: #938a96;
+  --hl-title: #0b8bb0;
+  --hl-attr: #a15c00;
+  --hl-tag: #7c3aed;
+  color-scheme: light;
+  --font: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --display: 'Space Grotesk', var(--font);
+  --on-accent: #ffffff;
+}
+
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0e0f12;
@@ -218,6 +258,42 @@
     --hl-tag: #ff9ccf;
     color-scheme: dark;
     --on-accent: #0a0e0e;
+  }
+  :root:not([data-theme="light"]) [data-program="dsa"],
+  :root[data-program="dsa"]:not([data-theme="light"]) {
+    --bg: #0e0b10;
+    --bg-elev: #17121a;
+    --bg-soft: #211a24;
+    --text: #f1ecf3;
+    --text-soft: #b1a7b5;
+    --text-faint: #746a78;
+    --border: #2f2632;
+    --primary: #ff6b9a;
+    --primary-soft: #3a1426;
+    --primary-text: #1c0510;
+    --accent: #4fd3f2;
+    --accent-soft: #0d2a33;
+    --success: #3ddc84;
+    --success-soft: #11291c;
+    --danger: #ff7a7a;
+    --danger-soft: #2f1618;
+    --warning: #ffc24d;
+    --warning-soft: #2e2510;
+    --code-bg: #130f15;
+    --code-text: #e7e0ea;
+    --editor-bg: #09070a;
+    --grid: rgba(255, 255, 255, .05);
+    --shadow: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 12px 32px -12px rgba(0, 0, 0, .6);
+    --shadow-lg: 0 24px 60px -20px rgba(0, 0, 0, .7);
+    --hl-keyword: #ff8fb3;
+    --hl-string: #8ee6b0;
+    --hl-number: #ffb57a;
+    --hl-comment: #746a78;
+    --hl-title: #82e1f7;
+    --hl-attr: #ffd479;
+    --hl-tag: #c9a6ff;
+    color-scheme: dark;
+    --on-accent: #06181d;
   }
 }
 :root[data-theme="dark"] {
@@ -315,6 +391,43 @@
   --on-accent: #0a0e0e;
 }
 
+
+:root[data-theme="dark"] [data-program="dsa"],
+:root[data-theme="dark"][data-program="dsa"] {
+  --bg: #0e0b10;
+  --bg-elev: #17121a;
+  --bg-soft: #211a24;
+  --text: #f1ecf3;
+  --text-soft: #b1a7b5;
+  --text-faint: #746a78;
+  --border: #2f2632;
+  --primary: #ff6b9a;
+  --primary-soft: #3a1426;
+  --primary-text: #1c0510;
+  --accent: #4fd3f2;
+  --accent-soft: #0d2a33;
+  --success: #3ddc84;
+  --success-soft: #11291c;
+  --danger: #ff7a7a;
+  --danger-soft: #2f1618;
+  --warning: #ffc24d;
+  --warning-soft: #2e2510;
+  --code-bg: #130f15;
+  --code-text: #e7e0ea;
+  --editor-bg: #09070a;
+  --grid: rgba(255, 255, 255, .05);
+  --shadow: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 12px 32px -12px rgba(0, 0, 0, .6);
+  --shadow-lg: 0 24px 60px -20px rgba(0, 0, 0, .7);
+  --hl-keyword: #ff8fb3;
+  --hl-string: #8ee6b0;
+  --hl-number: #ffb57a;
+  --hl-comment: #746a78;
+  --hl-title: #82e1f7;
+  --hl-attr: #ffd479;
+  --hl-tag: #c9a6ff;
+  color-scheme: dark;
+  --on-accent: #06181d;
+}
 
 /* ---------- base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
@@ -530,7 +643,7 @@ h1, h2, h3 { font-family: var(--display); font-optical-sizing: auto; }
 .picker-head { max-width: 860px; margin-bottom: 32px; }
 .picker-head h1 { font-size: clamp(34px, 5vw, 60px); line-height: 1.02; letter-spacing: -0.045em; margin: 0 0 14px; }
 .picker-head .lead { font-size: clamp(17px, 2vw, 20px); color: var(--text-soft); margin: 0; line-height: 1.55; }
-.program-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 20px; }
+.program-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px; }
 
 /* each card wears its own program's tokens, so it sets its own colour, font and surface */
 .program-card {
@@ -754,6 +867,37 @@ h1, h2, h3 { font-family: var(--display); font-optical-sizing: auto; }
 .callout-exercise { border-left-color: var(--success); background: var(--success-soft); }
 .callout-challenge { border-left-color: #db2777; }
 .callout-recap { border-left-color: var(--success); }
+
+
+/* the same code in several languages, as tabs */
+.code-tabs { margin: 0 0 20px; }
+.code-tabs-bar { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.code-tabs-bar button {
+  padding: 5px 12px; border-radius: 9px; border: 1px solid transparent; background: transparent;
+  font-family: var(--mono); font-size: 12.5px; color: var(--text-faint); transition: color .15s, background .15s, border-color .15s;
+}
+.code-tabs-bar button:hover { color: var(--text); background: var(--bg-soft); }
+.code-tabs-bar button[aria-selected="true"] { color: var(--primary); background: var(--primary-soft); border-color: color-mix(in srgb, var(--primary) 30%, transparent); font-weight: 600; }
+.code-tab .code-block { margin: 0; }
+
+/* practice problems */
+.problem { margin: 0 0 28px; padding: 20px 22px 6px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elev); box-shadow: var(--shadow); }
+.problem-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+.problem-head h3 { margin: 0 !important; font-size: 20px; }
+.level { padding: 3px 10px; border-radius: 999px; font-family: var(--mono); font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.level-easy { color: var(--success); background: var(--success-soft); }
+.level-medium { color: var(--warning); background: var(--warning-soft); }
+.level-hard { color: var(--danger); background: var(--danger-soft); }
+.problem-easy { border-top: 3px solid var(--success); }
+.problem-medium { border-top: 3px solid var(--warning); }
+.problem-hard { border-top: 3px solid var(--danger); }
+.reveal { margin: 0 0 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); }
+.reveal summary { cursor: pointer; padding: 10px 14px; font-weight: 600; font-size: 15px; list-style: none; }
+.reveal summary::-webkit-details-marker { display: none; }
+.reveal summary::after { content: '›'; float: right; color: var(--text-faint); transition: transform .2s var(--ease); }
+.reveal[open] summary::after { transform: rotate(90deg); }
+.reveal-body { padding: 4px 16px 2px; border-top: 1px solid var(--border); }
+.reveal-body > :first-child { margin-top: 12px; }
 
 /* quiz */
 .quiz { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elev); padding: 22px 24px; margin: 32px 0; box-shadow: var(--shadow); }

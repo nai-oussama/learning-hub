@@ -80,6 +80,46 @@
         "footer": "for epoch in course: learn() · run() · check() · build()"
       },
       "sandbox": "python"
+    },
+    {
+      "id": "dsa",
+      "folder": "dsa",
+      "name": "Big O",
+      "track": "Data Structures & Algorithms",
+      "icon": "🧮",
+      "tagline": "From your first array to solving hard problems in any language.",
+      "picker_prompt": "solve(problem) → O(n log n)",
+      "math": true,
+      "home": {
+        "prompt": "<span>&gt;</span> solve(problem, in=\"any language\")",
+        "title": "From your first array<br>to <em>hard</em> problems, solved.",
+        "lead": "Learn data structures and algorithms from scratch: complexity, recursion, arrays, hashing, linked lists, stacks and queues, sorting, trees, heaps, graphs, dynamic programming, greedy and backtracking. Every idea comes in Python, C, C++, Java and JavaScript, and every module ends with easy, medium and hard problems you can solve right in your browser.",
+        "loop_sub": "The same loop strong problem solvers use: understand it, solve it slowly, then make it fast.",
+        "loop": [
+          [
+            "📖",
+            "Learn",
+            "Short lessons that explain one structure or technique at a time, with diagrams in words and code in five languages."
+          ],
+          [
+            "🐍",
+            "Run",
+            "Edit and run real Python in the lesson. Every problem comes with tests that tell you when you've got it."
+          ],
+          [
+            "🧩",
+            "Solve",
+            "Easy, medium and hard problems in every module, with hints first and full solutions in Python, C, C++, Java and JavaScript."
+          ],
+          [
+            "🛠️",
+            "Build",
+            "Each module ends with a project: build the data structure yourself, then use it in something real."
+          ]
+        ],
+        "footer": "understand → brute force → optimize → test ↻"
+      },
+      "sandbox": "python"
     }
   ]
 }
