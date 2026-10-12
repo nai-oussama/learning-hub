@@ -1,7 +1,8 @@
 // POST /api/run — compile and run a learner's C, C++ or Java program in an isolated Vercel Sandbox.
 // Body: { lang: "c" | "cpp" | "java", code: "<full program>" }. Requires a signed-in user
 // (Supabase access token in the Authorization header) and allows RUNS_PER_HOUR runs per user.
-const { Sandbox } = require('@vercel/sandbox');
+// The SDK is an ES module, so it's loaded with import() from this CommonJS function.
+const loadSandbox = () => import('@vercel/sandbox').then((m) => m.Sandbox);
 
 const RUNS_PER_HOUR = 30;
 const MAX_CODE = 200_000;          // characters
@@ -52,6 +53,7 @@ module.exports = async (req, res) => {
   const started = Date.now();
   let sandbox;
   try {
+    const Sandbox = await loadSandbox();
     sandbox = await Sandbox.create({
       source: { type: 'snapshot', snapshotId: process.env.SANDBOX_SNAPSHOT_ID },
       resources: { vcpus: 1 },
