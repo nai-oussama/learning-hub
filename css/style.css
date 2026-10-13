@@ -513,6 +513,7 @@ h1, h2, h3 { font-family: var(--display); font-optical-sizing: auto; }
   color: var(--primary); background: var(--primary-soft); text-decoration: none !important;
 }
 .no-program .program-crumb, .no-program .program-link, .no-program .nav { display: none; }
+.gated .program-crumb, .gated .program-link, .gated .nav, .gated .search, .gated .account, .gated .menu-btn, .gated .footer { display: none; }
 .nav { display: flex; gap: 2px; margin-left: 16px; }
 .nav a { color: var(--text-soft); font-weight: 500; font-size: 15px; padding: 7px 13px; border-radius: 10px; text-decoration: none; transition: color .15s, background .15s; }
 .nav a:hover { color: var(--text); background: var(--bg-soft); }
@@ -1067,13 +1068,15 @@ h1, h2, h3 { font-family: var(--display); font-optical-sizing: auto; }
 .account-sync[data-state="error"]::before { background: var(--danger); }
 .account-menu .btn { width: 100%; }
 
-.auth-dialog {
+.auth-dialog, .auth-card {
   width: min(420px, calc(100vw - 32px)); padding: 30px 28px 26px; margin: auto;
   border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elev); color: var(--text);
   box-shadow: var(--shadow-lg);
 }
 .auth-dialog::backdrop { background: rgba(8, 10, 14, .5); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
-.auth-dialog h2 { margin: 0 0 4px; padding-right: 36px; font-size: 26px; line-height: 1.15; letter-spacing: -0.03em; }
+.auth-card { position: relative; }
+.auth-card .auth-close { display: none; }
+.auth-dialog h2, .auth-card h2 { margin: 0 0 4px; padding-right: 36px; font-size: 26px; line-height: 1.15; letter-spacing: -0.03em; }
 .auth-sub { margin: 0 0 22px; font-size: 15px; color: var(--text-soft); }
 .auth-close { position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; font-size: 13px; }
 .auth-google { width: 100%; }
@@ -1094,6 +1097,18 @@ h1, h2, h3 { font-family: var(--display); font-optical-sizing: auto; }
 .auth-submit:disabled { opacity: .6; cursor: progress; }
 .auth-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin: 18px 0 0; font-size: 14px; color: var(--text-soft); }
 .auth-links:empty { display: none; }
+
+/* The sign-in page everyone sees until they sign in */
+.auth-gate {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 56px;
+  max-width: 1040px; min-height: calc(100vh - var(--topbar-h)); margin: 0 auto; padding: 48px 20px;
+}
+.auth-gate-intro h1 { margin: 0 0 16px; font-size: clamp(34px, 5vw, 54px); line-height: 1.04; letter-spacing: -0.035em; }
+.auth-gate-intro p { max-width: 46ch; margin: 0; font-size: 18px; color: var(--text-soft); }
+@media (max-width: 820px) {
+  .auth-gate { grid-template-columns: minmax(0, 1fr); gap: 28px; min-height: 0; padding: 32px 16px 48px; }
+  .auth-card { width: 100%; }
+}
 
 .toast {
   position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 20px); opacity: 0;

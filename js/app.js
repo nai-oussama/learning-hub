@@ -150,6 +150,7 @@
   let pulled = false;       // the account's copy has been loaded; pushes wait for this so they can't clobber it
   let pendingPush = false;  // a change arrived before that, so push once it's loaded
   let pushTimer, retryTimer, signingOut = false;
+  let authReady = !sb;      // whether we know yet if someone is signed in; until then nothing is shown
   let syncStatus = 'synced';
   const SYNC_TEXT = { saving: 'Saving…', synced: 'All changes saved', error: 'Couldn\'t sync. Retrying soon.' };
 
@@ -231,7 +232,9 @@
 
   async function onAuth(event, session) {
     const before = user;
+    const first = !authReady;
     user = session?.user || null;
+    authReady = true;
     if (location.search && /[?&](code|error)=/.test(location.search)) {
       const err = new URLSearchParams(location.search).get('error_description');
       if (err) toast(err);
@@ -240,6 +243,7 @@
     if (event === 'PASSWORD_RECOVERY') openAuth('newpass');
 
     if (user && before?.id !== user.id) {
+      if (first) route();                                 // show the page now; the account's copy may update it below
       pulled = false;
       pendingPush = false;
       const changed = await pullProgress();
@@ -248,7 +252,7 @@
       const back = sessionStorage.getItem(RETURN_KEY);
       sessionStorage.removeItem(RETURN_KEY);
       if (back && back !== location.hash) location.hash = back;     // the router re-renders
-      else if (changed) route();
+      else if (changed || (!before && !first)) route();   // leave the sign-in page
       if (event === 'SIGNED_IN') toast(`Signed in as ${user.email}`);
     } else if (!user) {
       sessionStorage.removeItem(RETURN_KEY);              // a Google sign-in that was cancelled
@@ -263,12 +267,12 @@
         state = { ...defaults(), theme: state.theme };
         save(true, false);
         useProgram(prog);
-        route();
         toast('Signed out. Your progress is saved in your account.');
       }
-    }
+      route();                                             // back to the sign-in page
+    } else if (!user && first) route();
     renderAccount();
-    if (before?.id !== user?.id && prog && /\/progress$/.test(location.hash)) renderProgress();   // its "Your data" card changes
+    if (user && before?.id !== user.id && prog && /\/progress$/.test(location.hash)) renderProgress();   // its "Your data" card changes
   }
 
   if (sb) {
@@ -336,14 +340,15 @@
     reset: { title: 'Reset your password', sub: 'We\'ll email you a link to choose a new one.', submit: 'Send reset link', password: null, google: false },
     newpass: { title: 'Choose a new password', sub: 'At least 8 characters.', submit: 'Save password', password: 'new-password', google: false, noEmail: true },
   };
-  let authDialog, authMode;
+  // Signed out, the form fills the sign-in page (see renderGate); signed in, it opens in a dialog
+  // (only to choose a new password after following a reset link).
+  let authBox, authDialog, authMode;
   function openAuth(mode) {
     if (!sb) return;
-    if (!authDialog) {
-      authDialog = document.createElement('dialog');
-      authDialog.className = 'auth-dialog';
-      authDialog.setAttribute('aria-labelledby', 'auth-title');
-      authDialog.innerHTML = `
+    if (!authBox) {
+      authBox = document.createElement('div');
+      authBox.className = 'auth-box';
+      authBox.innerHTML = `
         <button type="button" class="icon-btn auth-close" aria-label="Close">✕</button>
         <h2 id="auth-title"></h2>
         <p class="auth-sub"></p>
@@ -361,43 +366,59 @@
           <button type="submit" class="btn btn-primary btn-lg auth-submit"></button>
         </form>
         <p class="auth-links"></p>`;
-      document.body.appendChild(authDialog);
-      $('.auth-close', authDialog).addEventListener('click', () => authDialog.close());
-      authDialog.addEventListener('click', (e) => { if (e.target === authDialog) authDialog.close(); });   // backdrop
-      $('.auth-google', authDialog).addEventListener('click', async () => {
+      $('.auth-close', authBox).addEventListener('click', closeAuth);
+      $('.auth-google', authBox).addEventListener('click', async () => {
         sessionStorage.setItem(RETURN_KEY, location.hash);
         const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
         if (error) authMessage(error.message, true);
       });
-      $('.auth-links', authDialog).addEventListener('click', (e) => {
+      $('.auth-links', authBox).addEventListener('click', (e) => {
         const a = e.target.closest('[data-mode]');
         if (a) { e.preventDefault(); openAuth(a.dataset.mode); }
       });
-      $('.auth-form', authDialog).addEventListener('submit', submitAuth);
+      $('.auth-form', authBox).addEventListener('submit', submitAuth);
+    }
+    if (user) {
+      if (!authDialog) {
+        authDialog = document.createElement('dialog');
+        authDialog.className = 'auth-dialog';
+        authDialog.setAttribute('aria-labelledby', 'auth-title');
+        authDialog.addEventListener('click', (e) => { if (e.target === authDialog) authDialog.close(); });   // backdrop
+        document.body.appendChild(authDialog);
+      }
+      authDialog.appendChild(authBox);
+    } else {
+      const card = $('#auth-card');
+      if (!card) return;
+      card.appendChild(authBox);
     }
     authMode = mode;
     const m = AUTH_MODES[mode];
     $('#auth-title').textContent = m.title;
-    $('.auth-sub', authDialog).textContent = m.sub;
-    $('.auth-google-wrap', authDialog).hidden = !(m.google && CFG.google);
-    $('.auth-email', authDialog).hidden = !!m.noEmail;
-    $('.auth-password', authDialog).hidden = !m.password;
-    if (m.password) $('[name=password]', authDialog).autocomplete = m.password;
-    $('.auth-submit', authDialog).textContent = m.submit;
-    $('.auth-links', authDialog).innerHTML = {
+    $('.auth-sub', authBox).textContent = m.sub;
+    $('.auth-google-wrap', authBox).hidden = !(m.google && CFG.google);
+    $('.auth-email', authBox).hidden = !!m.noEmail;
+    $('.auth-password', authBox).hidden = !m.password;
+    if (m.password) $('[name=password]', authBox).autocomplete = m.password;
+    $('.auth-submit', authBox).textContent = m.submit;
+    $('.auth-links', authBox).innerHTML = {
       signin: `${CFG.passwordReset ? '<a href="#" data-mode="reset">Forgot your password?</a>' : ''}<span>New here? <a href="#" data-mode="signup">Create an account</a></span>`,
       signup: `<span>Already have an account? <a href="#" data-mode="signin">Sign in</a></span>`,
       reset: `<span><a href="#" data-mode="signin">Back to sign in</a></span>`,
       newpass: '',
     }[mode];
     authMessage('');
-    $('[name=password]', authDialog).value = '';
-    if (!authDialog.open) authDialog.showModal();
-    $(m.noEmail ? '[name=password]' : '[name=email]', authDialog).focus();
+    $('[name=password]', authBox).value = '';
+    if (user && !authDialog.open) authDialog.showModal();
+    $(m.noEmail ? '[name=password]' : '[name=email]', authBox).focus();
+  }
+
+  function closeAuth() {
+    if (authDialog?.open) authDialog.close();
   }
 
   function authMessage(text, isError = false) {
-    const el = $('.auth-msg', authDialog);
+    const el = $('.auth-msg', authBox);
     el.textContent = text;
     el.classList.toggle('error', isError);
   }
@@ -405,12 +426,12 @@
   async function submitAuth(e) {
     e.preventDefault();
     const m = AUTH_MODES[authMode];
-    const email = $('[name=email]', authDialog).value.trim();
-    const password = $('[name=password]', authDialog).value;
+    const email = $('[name=email]', authBox).value.trim();
+    const password = $('[name=password]', authBox).value;
     if (!m.noEmail && !/^\S+@\S+\.\S+$/.test(email)) return authMessage('Enter a valid email address.', true);
     if (m.password && authMode !== 'signin' && password.length < 8) return authMessage('Use at least 8 characters for your password.', true);
     if (m.password && !password) return authMessage('Enter your password.', true);
-    const submit = $('.auth-submit', authDialog);
+    const submit = $('.auth-submit', authBox);
     submit.disabled = true;
     authMessage('');
     const redirectTo = location.origin + location.pathname;
@@ -418,11 +439,11 @@
       if (authMode === 'signin') {
         const { error } = await sb.auth.signInWithPassword({ email, password });
         if (error) return authMessage(error.message, true);
-        authDialog.close();
+        closeAuth();
       } else if (authMode === 'signup') {
         const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: redirectTo } });
         if (error) return authMessage(error.message, true);
-        if (data.session) authDialog.close();
+        if (data.session) closeAuth();
         else authMessage('Almost there: check your inbox and click the link to confirm your email.');
       } else if (authMode === 'reset') {
         const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
@@ -431,7 +452,7 @@
       } else if (authMode === 'newpass') {
         const { error } = await sb.auth.updateUser({ password });
         if (error) return authMessage(error.message, true);
-        authDialog.close();
+        closeAuth();
         toast('Password updated ✓');
       }
     } finally {
@@ -463,10 +484,22 @@
   }
 
   // ---------- router ----------
+  // With accounts set up, everything is behind sign-in: signed out, every link shows the sign-in page,
+  // and after signing in the same link opens what it points to.
   function route() {
+    if (!authReady) return;                              // onAuth routes once the session is known
+    const gated = !!sb && !user;
+    document.body.classList.toggle('gated', gated);
     let parts = (location.hash.slice(1) || '/').split('/').filter(Boolean).map(decodeURIComponent);
     nav.classList.remove('open');
     closeSearch();
+    if (gated) {
+      useProgram(null);
+      updateChrome();
+      renderGate();
+      window.scrollTo(0, 0);
+      return;
+    }
     if (!parts.length || !PROGRAMS.includes(parts[0])) {
       useProgram(null);
       updateChrome();
@@ -1725,6 +1758,17 @@ print("Python is ready. Edit me and press Ctrl/⌘ + Enter.")`;
     });
   }
 
+  function renderGate() {
+    app.innerHTML = `<section class="auth-gate">
+      <div class="auth-gate-intro">
+        <h1>Learn web development, AI engineering or algorithms</h1>
+        <p>Three free, self-paced programs: WebDev Path, Gradient and Big O. Sign in or create a free account to start, and your progress, notes and code follow you to any device.</p>
+      </div>
+      <div class="auth-card" id="auth-card"></div>
+    </section>`;
+    openAuth(authMode === 'signup' || authMode === 'reset' ? authMode : 'signin');
+  }
+
   function renderNotFound() {
     app.innerHTML = `<div class="container empty-state"><h1>Page not found</h1><p>That lesson doesn't exist (maybe it moved).</p><a class="btn btn-primary" href="${prog ? u('/roadmap') : '#/'}">${prog ? 'Back to the curriculum' : 'Choose a program'}</a></div>`;
   }
@@ -1781,7 +1825,7 @@ print("Python is ready. Edit me and press Ctrl/⌘ + Enter.")`;
   document.addEventListener('click', (e) => { if (!e.target.closest('.search')) closeSearch(); });
   document.addEventListener('keydown', (e) => {
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
-    if (e.key === '/' && !typing) { e.preventDefault(); searchInput.focus(); }
+    if (e.key === '/' && !typing && !document.body.classList.contains('gated')) { e.preventDefault(); searchInput.focus(); }
   });
 
   route();
