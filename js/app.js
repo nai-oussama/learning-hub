@@ -19,6 +19,63 @@
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+  // ---------- interface language ----------
+  // A program can come in more than one language (its translations are built into ALL[id].l10n).
+  // loc is the language of the program being shown; t() translates the app's own words into it,
+  // with {name} placeholders filled from vars. Strings without a translation stay in English.
+  const STRINGS = {
+    ar: {
+      'Curriculum': 'المنهج', 'Projects': 'المشاريع', 'Playground': 'ساحة التجربة', 'My Progress': 'تقدّمي',
+      'Search {name}…': 'ابحث في {name}…', '{name} home': 'الصفحة الرئيسية لـ {name}',
+      'Pathways is self-paced. Progress, notes and code are saved in this browser, separately for each program.': 'تتعلّم في Pathways بالسرعة التي تناسبك. يُحفظ تقدّمك وملاحظاتك وكودك في هذا المتصفح، بشكل منفصل لكل برنامج.',
+      'Switch program': 'تغيير البرنامج',
+      'Continue where you left off': 'تابع من حيث توقفت', 'Continue learning': 'تابع التعلّم', 'Start lesson 1': 'ابدأ الدرس الأول',
+      'See the curriculum': 'اطّلع على المنهج', 'Modules': 'الوحدات', 'Lessons': 'الدروس', 'Your progress': 'تقدّمك',
+      'How each module works': 'كيف تعمل كل وحدة', 'The roadmap': 'خريطة الطريق',
+      'Go in order. Each stop builds on the one before it, and the line fills in as you finish.': 'سِر بالترتيب. كل محطة تُبنى على ما قبلها، ويمتلئ الخط كلما أنهيت جزءًا.',
+      'Phase {n} · {done}/{total}': 'المرحلة {n} · {done}/{total}', '{n} lessons': 'الدروس: {n}', ' · 1 project': ' · مشروع واحد',
+      'Project': 'مشروع', '{n} min': '{n} دقيقة',
+      'The full curriculum': 'المنهج الكامل',
+      '{lessons} lessons and {projects} projects · about {hours} hours of reading and practice, plus project time.': '{lessons} درسًا و{projects} مشروعًا · نحو {hours} ساعةً من القراءة والتطبيق، إضافةً إلى وقت المشاريع.',
+      'Phase {n}: {title}': 'المرحلة {n}: {title}',
+      '{done} of {total} complete · ~{mins} min of lessons': 'أُنجز {done} من {total} · نحو {mins} دقيقة من الدروس',
+      ' + project ({time})': ' + مشروع ({time})', 'a few hours': 'بضع ساعات',
+      'Start module': 'ابدأ الوحدة', 'Review module': 'راجع الوحدة', 'Continue': 'تابع',
+      'Beginner': 'مبتدئ', 'Intermediate': 'متوسط', 'Advanced': 'متقدّم',
+      '{module} · Lesson {i} of {n}': '{module} · الدرس {i} من {n}', '{done}/{total} done': 'أُنجز {done}/{total}',
+      '{done} of {total} complete': 'أُنجز {done} من {total}', '✓ Completed': '✓ مكتمل',
+      '📝 My notes for this lesson': '📝 ملاحظاتي حول هذا الدرس', '📝 My notes for this project': '📝 ملاحظاتي حول هذا المشروع',
+      'Write what you learned in your own words, questions to look up later, things that confused you… (saved automatically in this browser)': 'اكتب ما تعلّمته بكلماتك، وأسئلة تبحث عنها لاحقًا، وما أربكك… (يُحفظ تلقائيًا في هذا المتصفح)',
+      'Saved locally.': 'محفوظة محليًا.', 'Saved ✓': 'حُفظت ✓',
+      '↺ Mark as not complete': '↺ إلغاء الإكمال', '✓ Mark lesson complete': '✓ أكملت الدرس', '✓ Mark project complete': '✓ أكملت المشروع', ' & continue': '، تابع',
+      '← Previous': '→ السابق', 'Next →': 'التالي ←', 'On this page': 'في هذه الصفحة',
+      '🎉 Module complete: {title}!': '🎉 أكملت الوحدة: {title}!', '🛠️ Project complete — nice work!': '🛠️ أكملت المشروع، عمل رائع!', '✓ Lesson complete': '✓ أكملت الدرس',
+      'Copy': 'نسخ', 'Copied!': 'نُسخ!', 'Press ⌘/Ctrl+C': 'اضغط ⌘/Ctrl+C',
+      '🎯 Perfect — {a}/{n} on the first try!': '🎯 ممتاز: {a}/{n} من المحاولة الأولى!',
+      'Done! {a}/{n} on the first try. Re-read anything you missed.': 'انتهيت! {a}/{n} من المحاولة الأولى. أعد قراءة ما فاتك.',
+      '{n}/{total} checklist items': 'بنود القائمة: {n}/{total}',
+      'your edits': 'تعديلاتك', 'Run ▸': 'شغّل ▸', 'Stop ■': 'إيقاف ■', 'Reset': 'إعادة', 'Expand ↗': 'توسيع ↗',
+      'Run (Ctrl/⌘ + Enter)': 'تشغيل (Ctrl/⌘ + Enter)', 'Stop this run': 'أوقف هذا التشغيل', 'Restore the original code': 'استعادة الكود الأصلي',
+      'Copy to the full-screen playground': 'انسخه إلى ساحة التجربة بملء الشاشة', 'Python editor': 'محرر Python', 'Output': 'المخرجات', 'Clear': 'مسح',
+      'Press Run (or Ctrl/⌘ + Enter) to execute this code with real Python.': 'اضغط «شغّل» (أو Ctrl/⌘ + Enter) لتنفيذ هذا الكود بلغة Python حقيقية.',
+      'Queued…': 'في الانتظار…', 'Running…': 'قيد التشغيل…', 'Starting Python… (the first run takes a few seconds)': 'جارٍ تشغيل Python… (يستغرق التشغيل الأول بضع ثوانٍ)',
+      'Stopped. (Python restarts on the next run.)': 'توقّف. (يُعاد تشغيل Python في المرة القادمة.)', 'Finished in {s}s': 'انتهى خلال {s} ث',
+      'Ran with no output. Use print() to see values.': 'انتهى التشغيل دون مخرجات. استخدم print() لرؤية القيم.', 'Plot output': 'رسم بياني ناتج',
+      'A Python scratchpad that runs in your browser. NumPy, pandas, matplotlib and scikit-learn load automatically when you import them. Your code is saved in this browser.': 'مسودة Python تعمل في متصفحك. تُحمَّل مكتبات NumPy وpandas وmatplotlib وscikit-learn تلقائيًا عند استيرادها. يُحفظ كودك في هذا المتصفح.',
+      'Start blank': 'ابدأ من الصفر', 'Sandbox': 'المسودة',
+      'Projects are where the learning sticks. Build each one on your own machine, push it to GitHub, and by the end you\'ll have a portfolio of models, analyses and AI apps. Try to finish the requirements before you look at the hints.': 'في المشاريع يترسّخ التعلّم. ابنِ كل مشروع على جهازك وارفعه إلى GitHub، وفي النهاية سيكون لديك معرض أعمال (portfolio) من الوكلاء والأدوات. حاول إنجاز المتطلبات قبل النظر في التلميحات.',
+      '{t}/{n} steps': 'الخطوات: {t}/{n}', 'Not started': 'لم يبدأ',
+      'My progress': 'تقدّمي', 'of the path': 'من المسار', 'lessons completed': 'دروس مكتملة', 'projects built': 'مشاريع منجزة',
+      'quiz answers right on the first try': 'إجابات صحيحة من المحاولة الأولى', '{h}h': '{h} س', 'of lessons finished': 'من الدروس المنجزة',
+      'By module': 'حسب الوحدة', 'Your data': 'بياناتك',
+      '⬇ Export backup': '⬇ تصدير نسخة احتياطية', '⬆ Import backup': '⬆ استيراد نسخة احتياطية', 'Reset all progress': 'مسح كل التقدّم',
+      'Page not found': 'الصفحة غير موجودة', 'That lesson doesn\'t exist (maybe it moved).': 'هذا الدرس غير موجود (ربما نُقل).',
+      'Back to the curriculum': 'العودة إلى المنهج', ' · Project': ' · مشروع', 'No lessons match “{q}”': 'لا توجد دروس تطابق «{q}»',
+    },
+  };
+  let loc = 'en';
+  const t = (str, vars = {}) => (STRINGS[loc]?.[str] ?? str).replace(/\{(\w+)\}/g, (all, k) => (k in vars ? vars[k] : all));
+
   if (!ALL || !ALL.programs) {
     app.innerHTML = `<div class="container empty-state"><h1>Content not built</h1>
       <p>Run <code>node build.js</code> in the project folder, then reload.</p></div>`;
@@ -33,7 +90,7 @@
   const LEGACY_KEYS = { web: 'webdev-path:v1', ai: 'gradient-ai:v1' };   // the standalone sites' storage
   const PROGRAMS = ALL.programs;
   const progDefaults = () => ({ done: {}, tasks: {}, notes: {}, quiz: {}, code: {}, last: null });
-  const defaults = () => ({ theme: null, lang: null, owner: null, updatedAt: 0, p: Object.fromEntries(PROGRAMS.map((id) => [id, progDefaults()])) });
+  const defaults = () => ({ theme: null, lang: null, locale: null, owner: null, updatedAt: 0, p: Object.fromEntries(PROGRAMS.map((id) => [id, progDefaults()])) });
   let user = null;     // the signed-in account, if any (see "accounts" below)
   let state = defaults();
   let imported = false;
@@ -69,7 +126,10 @@
   let prog = null, C = null, S = null, items = {}, lessonIds = [], projectIds = [], totalMinutes = 0;
   function useProgram(id) {
     prog = id;
-    C = id ? ALL[id] : null;
+    C = id ? (ALL[id]?.l10n?.[state.locale] || ALL[id]) : null;   // the learner's language, if this program has it
+    loc = C?.locale || 'en';
+    document.documentElement.lang = loc;
+    document.documentElement.dir = C?.dir || 'ltr';
     if (id) document.documentElement.dataset.program = id;
     else delete document.documentElement.dataset.program;
     if (!C) return;
@@ -106,7 +166,7 @@
   // A phase heading drawn as a stop on the route line; --fill drives the line's progress.
   const phaseHead = (ph, i) => {
     const p = phaseProgress(ph);
-    return `<div class="phase-head"><span class="stop" aria-hidden="true">${p.pct === 100 ? '✓' : i + 1}</span><span class="tag">Phase ${i + 1} · ${p.done}/${p.total}</span><h2>${esc(ph.title)}</h2><p>${esc(ph.description)}</p></div>`;
+    return `<div class="phase-head"><span class="stop" aria-hidden="true">${p.pct === 100 ? '✓' : i + 1}</span><span class="tag">${t('Phase {n} · {done}/{total}', { n: i + 1, done: p.done, total: p.total })}</span><h2>${esc(ph.title)}</h2><p>${esc(ph.description)}</p></div>`;
   };
   const phaseOpen = (ph) => {
     const { pct } = phaseProgress(ph);
@@ -470,18 +530,37 @@
 
   // ---------- page chrome: nav, program switcher, footer ----------
   const programLink = $('#program-link');
+  const NAV_TEXT = { roadmap: 'Curriculum', projects: 'Projects', playground: 'Playground', progress: 'My Progress' };
+  const langBtn = $('#lang-toggle');
   function updateChrome() {
     document.body.classList.toggle('no-program', !prog);
-    $$('#nav a').forEach((a) => (a.href = prog ? u(`/${a.dataset.nav}`) : '#/'));
+    $$('#nav a').forEach((a) => { a.href = prog ? u(`/${a.dataset.nav}`) : '#/'; a.textContent = t(NAV_TEXT[a.dataset.nav]); });
     if (prog) {
       programLink.href = u();
       programLink.innerHTML = `<span aria-hidden="true">${C.icon}</span><span class="program-name">${esc(C.name)}</span>`;
-      programLink.setAttribute('aria-label', `${C.name} home`);
+      programLink.setAttribute('aria-label', t('{name} home', { name: C.name }));
     }
+    // The language switch shows only in a program that has a translation.
+    const other = prog && ALL[prog].l10n ? (loc === 'en' ? Object.keys(ALL[prog].l10n)[0] : 'en') : null;
+    langBtn.hidden = !other;
+    if (other) {
+      const LABEL = { en: ['EN', 'Read this program in English'], ar: ['عربي', 'اقرأ هذا البرنامج بالعربية'] };
+      langBtn.textContent = LABEL[other][0];
+      langBtn.title = LABEL[other][1];
+      langBtn.setAttribute('aria-label', LABEL[other][1]);
+      langBtn.lang = other;
+      langBtn.dataset.to = other;
+    }
+    $('#footer-note').innerHTML = `${esc(t('Pathways is self-paced. Progress, notes and code are saved in this browser, separately for each program.'))} <a href="#/">${esc(t('Switch program'))}</a>`;
     $('#footer-loop').textContent = prog ? C.home.footer : 'five programs · one place to learn';
     document.title = prog ? `${C.name} · ${C.track} | Pathways` : 'Pathways · Learn web development, AI engineering, algorithms, web security or agentic AI';
-    searchInput.placeholder = prog ? `Search ${C.name}…` : 'Search all lessons…';
+    searchInput.placeholder = prog ? t('Search {name}…', { name: C.name }) : 'Search all lessons…';
   }
+  langBtn.addEventListener('click', () => {
+    state.locale = langBtn.dataset.to === 'en' ? null : langBtn.dataset.to;
+    save(true, false);                                  // a per-device preference, like the theme
+    route();
+  });
 
   // ---------- router ----------
   // With accounts set up, everything is behind sign-in: signed out, every link shows the sign-in page,
@@ -536,7 +615,7 @@
     return `<a class="module-card${p.pct === 100 ? ' complete' : ''}" href="#/${prog}/module/${slug}">
       <div class="top"><div class="icon">${p.pct === 100 ? '✅' : m.icon}</div><h3>${esc(m.title)}</h3></div>
       <p>${esc(m.description)}</p>
-      <div class="meta"><span>${m.lessons.length} lessons${m.project ? ' · 1 project' : ''}</span><span>${p.done}/${p.total}</span></div>
+      <div class="meta"><span>${t('{n} lessons', { n: m.lessons.length })}${m.project ? t(' · 1 project') : ''}</span><span>${p.done}/${p.total}</span></div>
       ${bar(p.pct)}
     </a>`;
   }
@@ -640,7 +719,7 @@
     const resume = resumeId && started ? `
       <a class="continue-card" href="${itemUrl(resumeId)}">
         <span class="ico">${C.modules[items[resumeId].module].icon}</span>
-        <span><small>Continue where you left off</small><strong>${esc(items[resumeId].title)}</strong></span>
+        <span><small>${t('Continue where you left off')}</small><strong>${esc(items[resumeId].title)}</strong></span>
         <span class="arrow">→</span>
       </a>` : '';
     const first = C.order[0];
@@ -652,28 +731,28 @@
             <h1>${C.home.title}</h1>
             <p class="lead">${esc(C.home.lead)}</p>
             <div class="hero-actions">
-              <a class="btn btn-primary btn-lg" href="${itemUrl(started && resumeId ? resumeId : first)}">${started ? 'Continue learning' : 'Start lesson 1'} <span aria-hidden="true">→</span></a>
-              <a class="btn btn-lg" href="${u('/roadmap')}">See the curriculum</a>
+              <a class="btn btn-primary btn-lg" href="${itemUrl(started && resumeId ? resumeId : first)}">${t(started ? 'Continue learning' : 'Start lesson 1')} <span aria-hidden="true">${loc === 'ar' ? '←' : '→'}</span></a>
+              <a class="btn btn-lg" href="${u('/roadmap')}">${t('See the curriculum')}</a>
             </div>
             <dl class="stats-strip">
-              <div><dt>Modules</dt><dd>${Object.keys(C.modules).length}</dd></div>
-              <div><dt>Lessons</dt><dd>${lessonIds.length}</dd></div>
-              <div><dt>Projects</dt><dd>${projectIds.length}</dd></div>
-              <div><dt>Your progress</dt><dd>${o.pct}<small>%</small></dd></div>
+              <div><dt>${t('Modules')}</dt><dd>${Object.keys(C.modules).length}</dd></div>
+              <div><dt>${t('Lessons')}</dt><dd>${lessonIds.length}</dd></div>
+              <div><dt>${t('Projects')}</dt><dd>${projectIds.length}</dd></div>
+              <div><dt>${t('Your progress')}</dt><dd>${o.pct}<small>%</small></dd></div>
             </dl>
             ${resume}
           </div>
           ${C.home.signature === 'loss' ? lossCurve(o) : ''}
         </section>
 
-        <h2 class="section-title">How each module works</h2>
+        <h2 class="section-title">${t('How each module works')}</h2>
         <p class="section-sub">${esc(C.home.loop_sub)}</p>
         <ol class="how">
           ${C.home.loop.map(([icon, title, text]) => `<li class="how-card"><span class="num">${icon}</span><h3>${esc(title)}</h3><p>${esc(text)}</p></li>`).join('')}
         </ol>
 
-        <h2 class="section-title">The roadmap</h2>
-        <p class="section-sub">Go in order. Each stop builds on the one before it, and the line fills in as you finish.</p>
+        <h2 class="section-title">${t('The roadmap')}</h2>
+        <p class="section-sub">${t('Go in order. Each stop builds on the one before it, and the line fills in as you finish.')}</p>
         ${phasesHtml()}
         <div style="height:40px"></div>
       </div>`;
@@ -684,8 +763,8 @@
     const it = items[id];
     const isProj = it.type === 'project';
     const cls = [isDone(id) ? 'done' : '', id === currentId ? 'current' : '', isProj ? 'project-row' : ''].join(' ');
-    const right = isProj ? `<span class="badge ${esc((it.difficulty || '').toLowerCase())}">Project</span>` :
-      (it.minutes ? `<span class="mins">${it.minutes} min</span>` : '');
+    const right = isProj ? `<span class="badge ${esc((it.difficulty || '').toLowerCase())}">${t('Project')}</span>` :
+      (it.minutes ? `<span class="mins">${t('{n} min', { n: it.minutes })}</span>` : '');
     return `<li><a class="${cls}" href="${itemUrl(id)}"><span class="check">✓</span><span class="label">${isProj ? '🛠️ ' : ''}${esc(it.title)}</span>${right}</a></li>`;
   }
 
@@ -693,8 +772,8 @@
     app.innerHTML = `
       <div class="container">
         <div class="page-head">
-          <h1 class="page-title">The full curriculum</h1>
-          <p class="page-sub">${lessonIds.length} lessons and ${projectIds.length} projects · about ${Math.round(totalMinutes / 60)} hours of reading and practice, plus project time.</p>
+          <h1 class="page-title">${t('The full curriculum')}</h1>
+          <p class="page-sub">${t('{lessons} lessons and {projects} projects · about {hours} hours of reading and practice, plus project time.', { lessons: lessonIds.length, projects: projectIds.length, hours: Math.round(totalMinutes / 60) })}</p>
         </div>
         ${C.phases.map((ph, i) => `
           ${phaseOpen(ph)}
@@ -728,19 +807,19 @@
     app.innerHTML = `
       <div class="container">
         <div class="page-head">
-          <div class="crumbs"><a href="${u('/roadmap')}">Curriculum</a> / Phase ${m.phase + 1}: ${esc(phase.title)}</div>
+          <div class="crumbs"><a href="${u('/roadmap')}">${t('Curriculum')}</a> / ${t('Phase {n}: {title}', { n: m.phase + 1, title: esc(phase.title) })}</div>
           <div class="module-hero">
             <div class="icon">${m.icon}</div>
             <div><h1>${esc(m.title)}</h1><p>${esc(m.description)}</p></div>
           </div>
         </div>
         <div class="module-body">
-          <div class="card"><h3>Lessons</h3><ul class="item-list">${ids.map((id) => itemRow(id)).join('')}</ul></div>
+          <div class="card"><h3>${t('Lessons')}</h3><ul class="item-list">${ids.map((id) => itemRow(id)).join('')}</ul></div>
           <aside class="card side-card">
             <div class="big">${p.pct}%</div>
             ${bar(p.pct, 'lg')}
-            <p>${p.done} of ${p.total} complete · ~${mins} min of lessons${m.project ? ` + project (${esc(items[m.project].time || 'a few hours')})` : ''}</p>
-            <a class="btn btn-primary" href="${itemUrl(next)}">${p.done === 0 ? 'Start module' : p.pct === 100 ? 'Review module' : 'Continue'} →</a>
+            <p>${t('{done} of {total} complete · ~{mins} min of lessons', { done: p.done, total: p.total, mins })}${m.project ? t(' + project ({time})', { time: esc(items[m.project].time || t('a few hours')) }) : ''}</p>
+            <a class="btn btn-primary" href="${itemUrl(next)}">${t(p.done === 0 ? 'Start module' : p.pct === 100 ? 'Review module' : 'Continue')} ${loc === 'ar' ? '←' : '→'}</a>
           </aside>
         </div>
       </div>`;
@@ -761,52 +840,52 @@
     save();
 
     const eyebrow = isProj
-      ? `<span>🛠️ Project</span><span class="badge ${esc((it.difficulty || '').toLowerCase())}">${esc(it.difficulty || '')}</span>${it.time ? `<span>⏱ ${esc(it.time)}</span>` : ''}`
-      : `<span>${esc(m.title)} · Lesson ${m.lessons.indexOf(id) + 1} of ${m.lessons.length}</span>${it.minutes ? `<span>· ${it.minutes} min</span>` : ''}`;
+      ? `<span>🛠️ ${t('Project')}</span><span class="badge ${esc((it.difficulty || '').toLowerCase())}">${esc(t(it.difficulty || ''))}</span>${it.time ? `<span>⏱ ${esc(it.time)}</span>` : ''}`
+      : `<span>${t('{module} · Lesson {i} of {n}', { module: esc(m.title), i: m.lessons.indexOf(id) + 1, n: m.lessons.length })}</span>${it.minutes ? `<span>· ${t('{n} min', { n: it.minutes })}</span>` : ''}`;
 
     app.innerHTML = `
       <div class="lesson-layout">
         <aside class="lesson-side">
           <details open>
-            <summary>${m.icon} ${esc(m.title)} — ${p.done}/${p.total} done</summary>
+            <summary>${m.icon} ${esc(m.title)} — ${t('{done}/{total} done', { done: p.done, total: p.total })}</summary>
             <div class="side-inner">
               <a class="mod-title" href="#/${prog}/module/${m.slug}">${m.icon} ${esc(m.title)}</a>
-              <div class="mod-progress">${bar(p.pct)}<div style="margin-top:6px">${p.done} of ${p.total} complete</div></div>
+              <div class="mod-progress">${bar(p.pct)}<div style="margin-top:6px">${t('{done} of {total} complete', { done: p.done, total: p.total })}</div></div>
               <ul class="item-list">${ids.map((x) => itemRow(x, id)).join('')}</ul>
             </div>
           </details>
         </aside>
 
         <article class="lesson">
-          <div class="crumbs"><a href="${u('/roadmap')}">Curriculum</a> / <a href="#/${prog}/module/${m.slug}">${esc(m.title)}</a></div>
+          <div class="crumbs"><a href="${u('/roadmap')}">${t('Curriculum')}</a> / <a href="#/${prog}/module/${m.slug}">${esc(m.title)}</a></div>
           <header class="lesson-header">
-            <div class="eyebrow">${eyebrow}${isDone(id) ? '<span class="done-pill">✓ Completed</span>' : ''}</div>
+            <div class="eyebrow">${eyebrow}${isDone(id) ? `<span class="done-pill">${t('✓ Completed')}</span>` : ''}</div>
             <h1>${esc(it.title)}</h1>
           </header>
           ${isProj && it.tasks ? `<div class="task-progress"><span id="lesson-task-count"></span>${bar(0)}</div>` : ''}
           <div class="prose" id="lesson-prose">${it.html}</div>
 
           <details class="notes-box"${S.notes[id] ? ' open' : ''}>
-            <summary>📝 My notes for this ${isProj ? 'project' : 'lesson'}</summary>
-            <textarea id="lesson-notes-input" placeholder="Write what you learned in your own words, questions to look up later, things that confused you… (saved automatically in this browser)">${esc(S.notes[id] || '')}</textarea>
-            <small id="lesson-notes-status">Saved locally.</small>
+            <summary>${t(isProj ? '📝 My notes for this project' : '📝 My notes for this lesson')}</summary>
+            <textarea id="lesson-notes-input" placeholder="${esc(t('Write what you learned in your own words, questions to look up later, things that confused you… (saved automatically in this browser)'))}">${esc(S.notes[id] || '')}</textarea>
+            <small id="lesson-notes-status">${t('Saved locally.')}</small>
           </details>
 
           <div class="lesson-footer">
             <div class="complete-row">
               <button class="btn ${isDone(id) ? '' : 'btn-success'}" id="lesson-complete-btn" type="button">
-                ${isDone(id) ? '↺ Mark as not complete' : `✓ Mark ${isProj ? 'project' : 'lesson'} complete${next ? ' & continue' : ''}`}
+                ${isDone(id) ? t('↺ Mark as not complete') : `${t(isProj ? '✓ Mark project complete' : '✓ Mark lesson complete')}${next ? t(' & continue') : ''}`}
               </button>
             </div>
             <nav class="pager">
-              ${prev ? `<a class="prev" href="${itemUrl(prev)}"><small>← Previous</small>${esc(items[prev].title)}</a>` : '<span></span>'}
-              ${next ? `<a class="next" href="${itemUrl(next)}"><small>Next →</small>${esc(items[next].title)}</a>` : ''}
+              ${prev ? `<a class="prev" href="${itemUrl(prev)}"><small>${t('← Previous')}</small>${esc(items[prev].title)}</a>` : '<span></span>'}
+              ${next ? `<a class="next" href="${itemUrl(next)}"><small>${t('Next →')}</small>${esc(items[next].title)}</a>` : ''}
             </nav>
           </div>
         </article>
 
         <aside class="lesson-toc">
-          ${it.outline.length ? `<h4>On this page</h4>${it.outline.map((o) => `<a href="#${o.id}" data-toc="${o.id}">${esc(o.title)}</a>`).join('')}` : ''}
+          ${it.outline.length ? `<h4>${t('On this page')}</h4>${it.outline.map((o) => `<a href="#${o.id}" data-toc="${o.id}">${esc(o.title)}</a>`).join('')}` : ''}
         </aside>
       </div>`;
 
@@ -826,7 +905,7 @@
       S.notes[id] = notes.value;
       if (!notes.value) delete S.notes[id];
       save();
-      $('#lesson-notes-status').textContent = 'Saved ✓';
+      $('#lesson-notes-status').textContent = t('Saved ✓');
     });
 
     $('#lesson-complete-btn').addEventListener('click', () => {
@@ -839,7 +918,7 @@
       S.done[id] = Date.now();
       save(true);
       const mp = moduleProgress(it.module);
-      toast(mp.pct === 100 ? `🎉 Module complete: ${m.title}!` : isProj ? '🛠️ Project complete — nice work!' : '✓ Lesson complete');
+      toast(mp.pct === 100 ? t('🎉 Module complete: {title}!', { title: m.title }) : t(isProj ? '🛠️ Project complete — nice work!' : '✓ Lesson complete'));
       if (next) location.hash = itemUrl(next);
       else renderItem(id);
     });
@@ -871,8 +950,8 @@
     // copy buttons
     $$('.copy-btn', root).forEach((btn) => btn.addEventListener('click', async () => {
       const code = btn.closest('.code-block').querySelector('code').innerText;
-      try { await navigator.clipboard.writeText(code); btn.textContent = 'Copied!'; } catch { btn.textContent = 'Press ⌘/Ctrl+C'; }
-      setTimeout(() => (btn.textContent = 'Copy'), 1500);
+      try { await navigator.clipboard.writeText(code); btn.textContent = t('Copied!'); } catch { btn.textContent = t('Press ⌘/Ctrl+C'); }
+      setTimeout(() => (btn.textContent = t('Copy')), 1500);
     }));
 
     // the same code in several languages: show the learner's language everywhere, and remember their pick
@@ -903,7 +982,7 @@
         const answered = qs.filter((q) => q.classList.contains('answered')).length;
         if (answered === qs.length) {
           const firstTry = qs.filter((q) => !q.querySelector('.wrong')).length;
-          score.textContent = firstTry === qs.length ? `🎯 Perfect — ${firstTry}/${qs.length} on the first try!` : `Done! ${firstTry}/${qs.length} on the first try. Re-read anything you missed.`;
+          score.textContent = t(firstTry === qs.length ? '🎯 Perfect — {a}/{n} on the first try!' : 'Done! {a}/{n} on the first try. Re-read anything you missed.', { a: firstTry, n: qs.length });
         }
       };
       qs.forEach((q, qi) => {
@@ -936,7 +1015,7 @@
         const n = boxes.filter((b) => b.checked).length;
         const tc = $('#lesson-task-count');
         if (tc) {
-          tc.textContent = `${n}/${boxes.length} checklist items`;
+          tc.textContent = t('{n}/{total} checklist items', { n, total: boxes.length });
           tc.nextElementSibling.firstElementChild.style.width = `${Math.round((n / boxes.length) * 100)}%`;
         }
       };
@@ -957,7 +1036,7 @@
     $$('.playground', root).forEach((el, i) => {
       const files = {};
       $$('textarea', el).forEach((t) => (files[t.dataset.lang] = t.value));
-      const opts = { title: el.dataset.title, storeKey: `${id}#${i}` };
+      const opts = { title: el.dataset.title, storeKey: `${id}#${i}`, note: C.playground_note };
       const judgeEl = el.nextElementSibling?.matches('script.judge') ? el.nextElementSibling : null;
       const judge = judgeEl && window.Judge ? JSON.parse(judgeEl.textContent) : null;
       el.replaceWith('python' in files ? createPyPlayground({ ...opts, code: files.python, judge }) : createWebPlayground({ ...opts, files }));
@@ -1061,7 +1140,7 @@ onmessage = async (e) => {
       if (!this.worker) this.boot();
       const job = this.queue.shift();
       this.running = job.id;
-      if (!this.ready) this.handlers.get(job.id)?.({ type: 'status', text: 'Starting Python… (the first run takes a few seconds)' });
+      if (!this.ready) this.handlers.get(job.id)?.({ type: 'status', text: t('Starting Python… (the first run takes a few seconds)') });
       this.worker.postMessage(job);
     },
     stop(id) {
@@ -1092,7 +1171,7 @@ onmessage = async (e) => {
   const PG_LANGS = { python: 'Python', javascript: 'JavaScript', c: 'C', cpp: 'C++', java: 'Java' };
   const SERVER_LANGS = new Set(['c', 'cpp', 'java']);
 
-  function createPyPlayground({ title, code, storeKey, judge = null }) {
+  function createPyPlayground({ title, code, storeKey, judge = null, note = '' }) {
     const langs = judge ? Object.keys(PG_LANGS) : ['python'];
     let lang = judge && langs.includes(state.lang) ? state.lang : 'python';
     const keyFor = (l) => (l === 'python' ? storeKey : `${storeKey}:${l}`);
@@ -1104,19 +1183,20 @@ onmessage = async (e) => {
     root.innerHTML = `
       <div class="pg-bar">
         <span class="pg-title"><span class="pg-dot" aria-hidden="true"></span>${esc(title)}</span>
-        <span class="pg-saved">${edited ? 'your edits' : ''}</span>
+        <span class="pg-saved">${edited ? t('your edits') : ''}</span>
         <div class="pg-tabs" role="tablist">${langs.map((l) => `<button type="button" role="tab" class="pg-tab${l === lang ? ' active' : ''}" data-lang="${l}" aria-selected="${l === lang}">${PG_LANGS[l]}</button>`).join('')}</div>
         <div class="pg-actions">
-          <button type="button" class="btn btn-sm btn-primary run-btn" title="Run (Ctrl/⌘ + Enter)">Run ▸</button>
-          <button type="button" class="btn btn-sm reset-btn" title="Restore the original code">Reset</button>
-          ${storeKey !== 'sandbox' ? '<button type="button" class="btn btn-sm open-btn" title="Copy to the full-screen playground">Expand ↗</button>' : ''}
+          <button type="button" class="btn btn-sm btn-primary run-btn" title="${t('Run (Ctrl/⌘ + Enter)')}">${t('Run ▸')}</button>
+          <button type="button" class="btn btn-sm reset-btn" title="${t('Restore the original code')}">${t('Reset')}</button>
+          ${storeKey !== 'sandbox' ? `<button type="button" class="btn btn-sm open-btn" title="${t('Copy to the full-screen playground')}">${t('Expand ↗')}</button>` : ''}
         </div>
       </div>
-      <div class="pg-body">
-        <div class="pg-editor"><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Python editor"></textarea></div>
+      ${note && storeKey !== 'sandbox' ? `<p class="pg-note">${esc(note)}</p>` : ''}
+      <div class="pg-body" dir="ltr">
+        <div class="pg-editor"><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="${t('Python editor')}"></textarea></div>
         <div class="pg-output">
           <div class="pg-console">
-            <div class="pg-console-head"><span>Output</span><button type="button" class="clear-btn">Clear</button></div>
+            <div class="pg-console-head"><span>${t('Output')}</span><button type="button" class="clear-btn">${t('Clear')}</button></div>
             <div class="pg-logs" aria-live="polite"></div>
           </div>
         </div>
@@ -1133,7 +1213,7 @@ onmessage = async (e) => {
     let runId = null;
 
     const EMPTY = {
-      python: 'Press Run (or Ctrl/⌘ + Enter) to execute this code with real Python.',
+      python: t('Press Run (or Ctrl/⌘ + Enter) to execute this code with real Python.'),
       javascript: 'Press Run to test your JavaScript solution. It runs right here in your browser.',
       server: 'Press Run to compile your solution and run the tests on our server (sign-in required).',
     };
@@ -1152,8 +1232,8 @@ onmessage = async (e) => {
     };
     const setRunning = (on) => {
       root.classList.toggle('running', on);
-      runBtn.textContent = on ? 'Stop ■' : 'Run ▸';
-      runBtn.title = on ? 'Stop this run' : 'Run (Ctrl/⌘ + Enter)';
+      runBtn.textContent = t(on ? 'Stop ■' : 'Run ▸');
+      runBtn.title = t(on ? 'Stop this run' : 'Run (Ctrl/⌘ + Enter)');
     };
 
     function run() {
@@ -1161,12 +1241,12 @@ onmessage = async (e) => {
       if (SERVER_LANGS.has(lang)) return runOnServer();
       if (runId) { py.stop(runId); return; }
       logs.innerHTML = '';
-      const status = add('status', 'Queued…');
+      const status = add('status', t('Queued…'));
       setRunning(true);
       const started = performance.now();
       runId = py.run(ed.value, (msg) => {
         if (msg.type === 'status') status.textContent = msg.text;
-        else if (msg.type === 'start') status.textContent = 'Running…';
+        else if (msg.type === 'start') status.textContent = t('Running…');
         else if (msg.type === 'out') add('', msg.text);
         else if (msg.type === 'err') add('error', msg.text);
         else if (msg.type === 'result') add('result', msg.text);
@@ -1174,14 +1254,14 @@ onmessage = async (e) => {
           $('.empty', logs)?.remove();
           const img = document.createElement('img');
           img.className = 'pg-figure';
-          img.alt = 'Plot output';
+          img.alt = t('Plot output');
           img.src = `data:image/png;base64,${msg.b64}`;
           logs.appendChild(img);
           img.addEventListener('load', () => (logs.scrollTop = logs.scrollHeight), { once: true });
         } else if (msg.type === 'fatal') { add('error', msg.text); finish(); }
-        else if (msg.type === 'stopped') { add('warn', 'Stopped. (Python restarts on the next run.)'); finish(); }
+        else if (msg.type === 'stopped') { add('warn', t('Stopped. (Python restarts on the next run.)')); finish(); }
         else if (msg.type === 'done') {
-          status.textContent = `Finished in ${((performance.now() - started) / 1000).toFixed(2)}s`;
+          status.textContent = t('Finished in {s}s', { s: ((performance.now() - started) / 1000).toFixed(2) });
           finish();
         }
       });
@@ -1189,7 +1269,7 @@ onmessage = async (e) => {
     function finish() {
       runId = null;
       setRunning(false);
-      if (logs.children.length === 1) add('empty', 'Ran with no output. Use print() to see values.');
+      if (logs.children.length === 1) add('empty', t('Ran with no output. Use print() to see values.'));
     }
 
     // JavaScript: the learner's code plus the test harness, in a throwaway Web Worker with a time limit.
@@ -1500,7 +1580,7 @@ print("Python is ready. Edit me and press Ctrl/⌘ + Enter.")`;
     root.innerHTML = `
       <div class="pg-bar">
         <span class="pg-title">▶ ${esc(title)}</span>
-        <span class="pg-saved">${edited ? 'your edits' : ''}</span>
+        <span class="pg-saved">${edited ? t('your edits') : ''}</span>
         ${langs.length > 1 ? `<div class="pg-tabs">${langs.map((l, i) => `<button type="button" class="pg-tab${i === 0 ? ' active' : ''}" data-lang="${l}">${l.toUpperCase()}</button>`).join('')}</div>` : `<div class="pg-tabs"><span class="pg-tab active">${langs[0].toUpperCase()}</span></div>`}
         <div class="pg-actions">
           <button type="button" class="btn btn-sm btn-primary run-btn" title="Run (Ctrl/⌘ + Enter)">Run</button>
@@ -1550,7 +1630,7 @@ print("Python is ready. Edit me and press Ctrl/⌘ + Enter.")`;
     }
     const iframeRef = { el: iframe };
 
-    let t;
+    let debounce;
     const persist = () => {
       const code = {};
       langs.forEach((l) => (code[l] = editors[l].value));
@@ -1561,7 +1641,7 @@ print("Python is ready. Edit me and press Ctrl/⌘ + Enter.")`;
     };
 
     Object.values(editors).forEach((ed) => {
-      ed.addEventListener('input', () => { persist(); clearTimeout(t); t = setTimeout(run, 700); });
+      ed.addEventListener('input', () => { persist(); clearTimeout(debounce); debounce = setTimeout(run, 700); });
       ed.addEventListener('keydown', (e) => {
         if (e.key === 'Tab' && !e.shiftKey) {
           e.preventDefault();
@@ -1571,7 +1651,7 @@ print("Python is ready. Edit me and press Ctrl/⌘ + Enter.")`;
           ed.dispatchEvent(new Event('input'));
         } else if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
           e.preventDefault();
-          clearTimeout(t);
+          clearTimeout(debounce);
           run();
         } else if (e.key === 'Enter') {
           // keep indentation of the current line
@@ -1624,15 +1704,15 @@ print("Python is ready. Edit me and press Ctrl/⌘ + Enter.")`;
     app.innerHTML = `
       <div class="sandbox-page">
         <div class="sandbox-head">
-          <div><h1>Playground</h1><p>${python
-            ? 'A Python scratchpad that runs in your browser. NumPy, pandas, matplotlib and scikit-learn load automatically when you import them. Your code is saved in this browser.'
+          <div><h1>${t('Playground')}</h1><p>${python
+            ? t('A Python scratchpad that runs in your browser. NumPy, pandas, matplotlib and scikit-learn load automatically when you import them. Your code is saved in this browser.')
             : 'A scratchpad for experiments. Your code is saved in this browser. Press Ctrl/⌘ + Enter to run.'}</p></div>
-          <button class="btn btn-sm btn-danger" id="sandbox-clear" type="button">Start blank</button>
+          <button class="btn btn-sm btn-danger" id="sandbox-clear" type="button">${t('Start blank')}</button>
         </div>
         <div id="sandbox"></div>
       </div>`;
     const pg = python
-      ? createPyPlayground({ title: 'Sandbox', code: PY_SANDBOX, storeKey: 'sandbox' })
+      ? createPyPlayground({ title: t('Sandbox'), code: PY_SANDBOX, storeKey: 'sandbox' })
       : createWebPlayground({ title: 'Sandbox', files: WEB_SANDBOX, storeKey: 'sandbox', alwaysAll: true });
     $('#sandbox').appendChild(pg);
     $('#sandbox-clear').addEventListener('click', () => {
@@ -1647,20 +1727,20 @@ print("Python is ready. Edit me and press Ctrl/⌘ + Enter.")`;
     app.innerHTML = `
       <div class="container">
         <div class="page-head">
-          <h1 class="page-title">Projects</h1>
-          <p class="page-sub">Projects are where the learning sticks. Build each one on your own machine, push it to GitHub, and by the end you'll have a portfolio of models, analyses and AI apps. Try to finish the requirements before you look at the hints.</p>
+          <h1 class="page-title">${t('Projects')}</h1>
+          <p class="page-sub">${t('Projects are where the learning sticks. Build each one on your own machine, push it to GitHub, and by the end you\'ll have a portfolio of models, analyses and AI apps. Try to finish the requirements before you look at the hints.')}</p>
         </div>
         <div class="project-grid">
           ${projectIds.map((id, i) => {
             const it = items[id];
             const m = C.modules[it.module];
-            const t = S.tasks[id] ? Object.values(S.tasks[id]).filter(Boolean).length : 0;
+            const steps = S.tasks[id] ? Object.values(S.tasks[id]).filter(Boolean).length : 0;
             return `<a class="project-card" href="${itemUrl(id)}">
-              <div class="row"><span>${m.icon} ${esc(m.title)}</span><span style="margin-left:auto" class="badge ${esc((it.difficulty || '').toLowerCase())}">${esc(it.difficulty || '')}</span></div>
+              <div class="row"><span>${m.icon} ${esc(m.title)}</span><span style="margin-left:auto" class="badge ${esc((it.difficulty || '').toLowerCase())}">${esc(t(it.difficulty || ''))}</span></div>
               <h3>${i + 1}. ${esc(it.title)}</h3>
               <p>${esc(it.summary)}</p>
               <div class="row"><span>⏱ ${esc(it.time || '')}</span>
-                <span class="status ${isDone(id) ? 'done' : ''}" style="margin-left:auto">${isDone(id) ? '✓ Completed' : t ? `${t}/${it.tasks} steps` : 'Not started'}</span></div>
+                <span class="status ${isDone(id) ? 'done' : ''}" style="margin-left:auto">${isDone(id) ? t('✓ Completed') : steps ? t('{t}/{n} steps', { t: steps, n: it.tasks }) : t('Not started')}</span></div>
             </a>`;
           }).join('')}
         </div>
@@ -1679,7 +1759,7 @@ print("Python is ready. Edit me and press Ctrl/⌘ + Enter.")`;
 
     app.innerHTML = `
       <div class="container" style="padding-bottom:60px">
-        <div class="page-head"><h1 class="page-title">My progress</h1></div>
+        <div class="page-head"><h1 class="page-title">${t('My progress')}</h1></div>
         <div class="progress-top">
           <div class="card">
             <div class="ring">
@@ -1688,36 +1768,36 @@ print("Python is ready. Edit me and press Ctrl/⌘ + Enter.")`;
                 <circle cx="85" cy="85" r="${r}" fill="none" stroke="var(--primary)" stroke-width="14" stroke-linecap="round"
                   stroke-dasharray="${circ}" stroke-dashoffset="${circ * (1 - o.pct / 100)}"/>
               </svg>
-              <div class="val"><div><strong>${o.pct}%</strong><span>of the path</span></div></div>
+              <div class="val"><div><strong>${o.pct}%</strong><span>${t('of the path')}</span></div></div>
             </div>
           </div>
           <div class="stat-grid">
-            <div class="stat"><strong>${lessonsDone}/${lessonIds.length}</strong><span>lessons completed</span></div>
-            <div class="stat"><strong>${projDone}/${projectIds.length}</strong><span>projects built</span></div>
-            <div class="stat"><strong>${acc === null ? '—' : acc + '%'}</strong><span>quiz answers right on the first try</span></div>
-            <div class="stat"><strong>${(minsDone / 60).toFixed(1)}h</strong><span>of lessons finished</span></div>
+            <div class="stat"><strong>${lessonsDone}/${lessonIds.length}</strong><span>${t('lessons completed')}</span></div>
+            <div class="stat"><strong>${projDone}/${projectIds.length}</strong><span>${t('projects built')}</span></div>
+            <div class="stat"><strong>${acc === null ? '—' : acc + '%'}</strong><span>${t('quiz answers right on the first try')}</span></div>
+            <div class="stat"><strong>${t('{h}h', { h: (minsDone / 60).toFixed(1) })}</strong><span>${t('of lessons finished')}</span></div>
           </div>
         </div>
 
         <div class="card progress-modules" style="margin-bottom:20px">
-          <h3>By module</h3>
+          <h3>${t('By module')}</h3>
           ${Object.values(C.modules).map((m) => {
             const p = moduleProgress(m.slug);
-            return `<div class="row"><span style="text-align:left;font-size:20px">${m.icon}</span><a href="#/${prog}/module/${m.slug}">${esc(m.title)}</a>${bar(p.pct)}<span>${p.done}/${p.total}</span></div>`;
+            return `<div class="row"><span style="text-align:start;font-size:20px">${m.icon}</span><a href="#/${prog}/module/${m.slug}">${esc(m.title)}</a>${bar(p.pct)}<span>${p.done}/${p.total}</span></div>`;
           }).join('')}
         </div>
 
         <div class="card">
-          <h3>Your data</h3>
+          <h3>${t('Your data')}</h3>
           <p style="color:var(--text-soft);margin-top:0;font-size:15px">${user
             ? `Signed in as <strong>${esc(user.email)}</strong>. Progress, notes and playground code sync to your account automatically, so they follow you to any device.`
             : sb
               ? 'Progress, notes and playground code live in this browser only. <a href="#" id="data-signin">Sign in</a> to keep them in your account and use them on any device, or export a backup.'
               : 'Progress, notes and playground code live in this browser only. Export a backup to move to another computer.'}</p>
           <div class="data-actions">
-            <button class="btn btn-sm" id="export-btn" type="button">⬇ Export backup</button>
-            <label class="btn btn-sm" style="cursor:pointer">⬆ Import backup<input type="file" id="import-file" accept="application/json" hidden></label>
-            <button class="btn btn-sm btn-danger" id="reset-btn" type="button">Reset all progress</button>
+            <button class="btn btn-sm" id="export-btn" type="button">${t('⬇ Export backup')}</button>
+            <label class="btn btn-sm" style="cursor:pointer">${t('⬆ Import backup')}<input type="file" id="import-file" accept="application/json" hidden></label>
+            <button class="btn btn-sm btn-danger" id="reset-btn" type="button">${t('Reset all progress')}</button>
           </div>
         </div>
       </div>`;
@@ -1770,7 +1850,7 @@ print("Python is ready. Edit me and press Ctrl/⌘ + Enter.")`;
   }
 
   function renderNotFound() {
-    app.innerHTML = `<div class="container empty-state"><h1>Page not found</h1><p>That lesson doesn't exist (maybe it moved).</p><a class="btn btn-primary" href="${prog ? u('/roadmap') : '#/'}">${prog ? 'Back to the curriculum' : 'Choose a program'}</a></div>`;
+    app.innerHTML = `<div class="container empty-state"><h1>${t('Page not found')}</h1><p>${t('That lesson doesn\'t exist (maybe it moved).')}</p><a class="btn btn-primary" href="${prog ? u('/roadmap') : '#/'}">${prog ? t('Back to the curriculum') : 'Choose a program'}</a></div>`;
   }
 
   // ---------- SEARCH ----------
@@ -1788,8 +1868,9 @@ print("Python is ready. Edit me and press Ctrl/⌘ + Enter.")`;
     const q = searchInput.value.trim().toLowerCase();
     if (q.length < 2) return closeSearch();
     const terms = q.split(/\s+/);
-    const scored = (prog ? [prog] : PROGRAMS).flatMap((pid) => ALL[pid].order.map((id) => {
-      const it = ALL[pid].items[id];
+    const dataOf = (pid) => (pid === prog ? C : ALL[pid]);      // the current program in the language it's shown in
+    const scored = (prog ? [prog] : PROGRAMS).flatMap((pid) => dataOf(pid).order.map((id) => {
+      const it = dataOf(pid).items[id];
       const title = it.title.toLowerCase();
       let score = 0;
       for (const term of terms) {
@@ -1801,11 +1882,11 @@ print("Python is ready. Edit me and press Ctrl/⌘ + Enter.")`;
     })).filter((x) => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 8);
 
     results.innerHTML = scored.length ? scored.map(({ pid, id }, i) => {
-      const P = ALL[pid];
+      const P = dataOf(pid);
       const it = P.items[id];
-      const where = `${prog ? '' : `${esc(P.name)} · `}${P.modules[it.module].icon} ${esc(P.modules[it.module].title)}${it.type === 'project' ? ' · Project' : ''}`;
+      const where = `${prog ? '' : `${esc(P.name)} · `}${P.modules[it.module].icon} ${esc(P.modules[it.module].title)}${it.type === 'project' ? t(' · Project') : ''}`;
       return `<a href="#/${pid}/learn/${id}" data-i="${i}"><small>${where}</small>${esc(it.title)}<span class="snip">${esc(snippet(it.text, terms[0]))}</span></a>`;
-    }).join('') : `<div class="empty">No lessons match “${esc(q)}”</div>`;
+    }).join('') : `<div class="empty">${t('No lessons match “{q}”', { q: esc(q) })}</div>`;
     results.hidden = false;
     sel = -1;
   });

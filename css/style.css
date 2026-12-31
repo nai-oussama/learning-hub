@@ -1408,3 +1408,75 @@ h1, h2, h3 { font-family: var(--display); font-optical-sizing: auto; }
 }
 
 .pg-actions [hidden] { display: none; }
+
+/* ---------- language switch and playground notes ---------- */
+.lang-btn[hidden] { display: none; }
+.lang-btn { width: auto; min-width: 40px; padding: 0 12px; font-weight: 700; font-size: 13.5px; font-family: var(--font); }
+.lang-btn[lang="ar"] { font-family: 'IBM Plex Sans Arabic', var(--font); font-size: 14.5px; }
+.pg-note { margin: 0; padding: 8px 14px; font-size: 13px; line-height: 1.5; color: var(--text-soft); background: var(--bg-soft); border-bottom: 1px solid var(--border); }
+
+/* ---------- right to left: translated programs (Arabic) ----------
+   Layout grids and flex rows mirror on their own; these rules mirror what's placed with left/right,
+   and keep code (blocks, inline code, editors) reading left to right. */
+:root[lang="ar"][data-program] {
+  --font: 'DM Sans', 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --display: 'Sora', 'IBM Plex Sans Arabic', 'DM Sans', sans-serif;
+  --mono: 'JetBrains Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;   /* labels in the code font still join Arabic letters */
+}
+:root[lang="ar"] body * { letter-spacing: normal !important; }   /* tracking breaks the joins between Arabic letters */
+:root[lang="ar"] .prose { line-height: 1.85; }
+:root[lang="ar"] .hero h1 { line-height: 1.25; }
+
+[dir="rtl"] pre, [dir="rtl"] .code-block, [dir="rtl"] .pg-body, [dir="rtl"] .code-tabs-bar { direction: ltr; text-align: left; }
+[dir="rtl"] :not(pre) > code { direction: ltr; unicode-bidi: isolate; }
+[dir="rtl"] .prose ul, [dir="rtl"] .prose ol { padding-left: 0; padding-right: 24px; }
+[dir="rtl"] .prose ul.task-list { padding-right: 0; }
+[dir="rtl"] .prose blockquote { border-left: 0; border-right: 3px solid var(--accent); border-radius: 12px 0 0 12px; }
+
+/* off-screen to the left would add 10,000px of scrollable width to a right-to-left page */
+[dir="rtl"] .skip-link { left: auto; right: -9999px; }
+[dir="rtl"] .skip-link:focus { left: auto; right: 16px; }
+[dir="rtl"] .nav { margin-left: 0; margin-right: 16px; }
+[dir="rtl"] .search { margin-left: 0; margin-right: auto; }
+[dir="rtl"] .hero .prompt { direction: ltr; }
+[dir="rtl"] .continue-card .arrow { margin-left: 0; margin-right: auto; transform: scaleX(-1); }
+[dir="rtl"] .stats-strip > div { border-left: 0; border-right: 1px solid var(--border); }
+[dir="rtl"] .stats-strip > div:first-child { padding-left: 28px; padding-right: 0; border-right: 0; }
+[dir="rtl"] .stats-strip dd small { margin-left: 0; margin-right: 1px; }
+[dir="rtl"] .how-card + .how-card::before { left: auto; right: -15px; }
+
+[dir="rtl"] .mini-route li { padding: 0 30px 9px 0; }
+[dir="rtl"] .mini-route li::before { left: auto; right: 0; }
+[dir="rtl"] .mini-route li::after { left: auto; right: 7px; margin-left: 0; margin-right: -1px; }
+[dir="rtl"] .phase { padding: 0 64px 44px 0; }
+[dir="rtl"] .phase::before, [dir="rtl"] .phase::after { left: auto; right: 19px; }
+[dir="rtl"] .phase-head .stop { left: auto; right: -64px; }
+
+[dir="rtl"] .roadmap-module summary .right { margin-left: 0; margin-right: auto; }
+[dir="rtl"] .roadmap-module summary .chev { display: inline-block; transform: scaleX(-1); }
+[dir="rtl"] .roadmap-module[open] summary .chev { transform: rotate(90deg); }
+[dir="rtl"] .item-list a.current { box-shadow: inset -3px 0 0 var(--primary); }
+
+[dir="rtl"] .lesson-toc a { padding: 5px 14px 5px 0; border-left: 0; border-right: 2px solid var(--border); }
+[dir="rtl"] .lesson-toc a.active { border-right-color: var(--accent); }
+[dir="rtl"] .pager .next { text-align: left; }
+
+[dir="rtl"] .callout { border-left-width: 1px; border-right-width: 4px; }
+[dir="rtl"] .callout-tip { border-left-color: var(--border); border-right-color: var(--accent); }
+[dir="rtl"] .callout-note, [dir="rtl"] .callout-info { border-left-color: var(--border); border-right-color: var(--primary); }
+[dir="rtl"] .callout-warning { border-left-color: var(--border); border-right-color: var(--warning); }
+[dir="rtl"] .callout-exercise, [dir="rtl"] .callout-recap { border-left-color: var(--border); border-right-color: var(--success); }
+[dir="rtl"] .callout-challenge { border-left-color: var(--border); border-right-color: #db2777; }
+
+[dir="rtl"] .quiz-options { padding-left: 0; padding-right: 34px; }
+[dir="rtl"] .quiz-explain { margin: 10px 34px 0 0; }
+[dir="rtl"] .pg-bar { padding: 8px 14px 8px 10px; }
+
+@media (max-width: 600px) {
+  [dir="rtl"] .stats-strip > div:nth-child(odd) { padding-right: 0; border-right: 0; }
+  [dir="rtl"] .stats-strip > div { padding: 0 16px; }
+  [dir="rtl"] .phase { padding-left: 0; padding-right: 48px; }
+  [dir="rtl"] .phase::before, [dir="rtl"] .phase::after { left: auto; right: 13px; }
+  [dir="rtl"] .phase-head .stop { left: auto; right: -48px; }
+  [dir="rtl"] .quiz-options, [dir="rtl"] .quiz-explain { padding-right: 0; margin-right: 0; }
+}

@@ -9,6 +9,14 @@
  *   - content/<program>/curriculum.json     phases + modules, in order
  *   - content/<program>/<NN-module>/NN-*.md lessons (sorted by file name)
  *   - content/<program>/<NN-module>/project.md  the module's project (optional)
+ *
+ * Translations (a program lists them in "locales" in programs.json, e.g. ["ar"]):
+ *   - "i18n": { "ar": { ... } } in programs.json overrides the program's copy (tagline, home page…)
+ *   - content/<program>/curriculum.ar.json  translated phase and module titles and descriptions
+ *   - NN-name.ar.md / project.ar.md         the translated lesson, next to the original. A line
+ *     {{code 3}} copies the original's 3rd fenced block (quizzes not counted) so code stays in one
+ *     place; {{code 3 "Title"}} also gives a playground a translated title. A lesson without a
+ *     translation falls back to the original.
  */
 const fs = require('node:fs');
 const path = require('node:path');
@@ -29,6 +37,19 @@ const HLJS_LANG = {
 // Math ($…$ and $$…$$) is only parsed for programs that opt in, so "$" in other lessons stays literal.
 let MATH = false;
 
+// The language being built. Labels the build writes into lessons (callout titles, "Copy"…) are translated here;
+// the app translates its own interface.
+let LOCALE = 'en';
+const UI = {
+  ar: {
+    Copy: 'نسخ', 'Quick check': 'اختبار سريع', 'Try it yourself': 'جرّبها بنفسك', Code: 'كود',
+    Tip: 'نصيحة', Note: 'ملاحظة', 'Watch out': 'انتبه', Exercise: 'تمرين', Challenge: 'تحدٍّ', Info: 'معلومة', Recap: 'خلاصة',
+    Hint: 'تلميح', Solution: 'الحل', Easy: 'سهل', Medium: 'متوسط', Hard: 'صعب', Terminal: 'الطرفية', Text: 'نص',
+  },
+};
+const L = (s) => (UI[LOCALE] && UI[LOCALE][s]) || s;
+const RTL = new Set(['ar']);
+
 const warnings = [];
 
 // ---------- helpers ----------
@@ -43,11 +64,9 @@ function escapeHtml(s) {
 }
 
 function slugify(s) {
-  return s
-    .toLowerCase()
-    .replace(/`/g, '')
-    .replace(/&[a-z]+;/g, '')
-    .replace(/[^a-z0-9\s-]/g, '')
+  const base = s.toLowerCase().replace(/`/g, '').replace(/&[a-z]+;/g, '');
+  // Translations keep their letters (an Arabic heading would otherwise have an empty id).
+  return (LOCALE === 'en' ? base.replace(/[^a-z0-9\s-]/g, '') : base.replace(/[^\p{L}\p{N}\s-]/gu, ''))
     .trim()
     .replace(/\s+/g, '-');
 }
@@ -98,10 +117,10 @@ function inline(text) {
 
 // ---------- special blocks ----------
 function renderCode(lang, info, code) {
-  const label = info || LANG_LABELS[lang] || lang || 'Code';
+  const label = info || L(LANG_LABELS[lang] || lang || 'Code');
   const cls = lang ? `language-${HLJS_LANG[lang] || lang}` : 'nohighlight';
   return `<div class="code-block"><div class="code-head"><span>${escapeHtml(label)}</span>` +
-    `<button type="button" class="copy-btn">Copy</button></div>` +
+    `<button type="button" class="copy-btn">${L('Copy')}</button></div>` +
     `<pre><code class="${cls}">${escapeHtml(code)}</code></pre></div>`;
 }
 
@@ -122,7 +141,7 @@ function renderQuiz(src, ctx) {
     }
   }
   qs.forEach((q) => { if (q.answer < 0) warnings.push(`${ctx.file}: quiz question has no correct answer: "${q.q}"`); });
-  return `<div class="quiz"><div class="quiz-head">🧠 Quick check</div>` + qs.map((q, qi) =>
+  return `<div class="quiz"><div class="quiz-head">🧠 ${L('Quick check')}</div>` + qs.map((q, qi) =>
     `<div class="quiz-q" data-answer="${q.answer}">` +
     `<p class="quiz-question"><span class="quiz-num">${qi + 1}</span><span>${inline(q.q)}</span></p>` +
     `<div class="quiz-options">${q.opts.map((o, oi) =>
@@ -134,7 +153,7 @@ function renderQuiz(src, ctx) {
 // Web playgrounds split their files with "--- html", "--- css", "--- js", "--- sql" or "--- jsx" lines.
 // Anything else is Python, run in the browser by Pyodide (a leading "--- python" line is optional).
 function renderPlayground(info, src) {
-  const title = escapeHtml(info || 'Try it yourself');
+  const title = escapeHtml(info || L('Try it yourself'));
   const lines = src.split('\n');
   if (lines.some((l) => /^---\s*(jsx|html|css|js|sql)\s*$/.test(l))) {
     const buf = { jsx: [], html: [], css: [], js: [], sql: [] };
@@ -167,7 +186,7 @@ function renderCodeTabs(body, ctx) {
   while ((m = re.exec(body))) blocks.push({ lang: m[1], code: m[2].replace(/\n$/, '') });
   if (!blocks.length) { warnings.push(`${ctx.file}: :::code block without any fenced code`); return ''; }
   return `<div class="code-tabs"><div class="code-tabs-bar" role="tablist">` +
-    blocks.map((b, i) => `<button type="button" role="tab" data-lang="${b.lang}" aria-selected="${i === 0}">${escapeHtml(LANG_LABELS[b.lang] || b.lang)}</button>`).join('') +
+    blocks.map((b, i) => `<button type="button" role="tab" data-lang="${b.lang}" aria-selected="${i === 0}">${escapeHtml(L(LANG_LABELS[b.lang] || b.lang))}</button>`).join('') +
     `</div>` + blocks.map((b, i) => `<div class="code-tab" data-lang="${b.lang}"${i ? ' hidden' : ''}>${renderCode(b.lang, '', b.code)}</div>`).join('') + `</div>`;
 }
 
@@ -177,17 +196,17 @@ const LEVELS = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
 function renderCallout(type, title, body, ctx) {
   if (type === 'code') return renderCodeTabs(body, ctx);
   if (LEVELS[type]) {
-    return `<section class="problem problem-${type}"><header class="problem-head"><span class="level level-${type}">${LEVELS[type]}</span>` +
+    return `<section class="problem problem-${type}"><header class="problem-head"><span class="level level-${type}">${L(LEVELS[type])}</span>` +
       `<h3 id="${slugify(title)}">${inline(title)}</h3></header><div class="problem-body">${renderBlocks(body, ctx)}</div></section>`;
   }
   if (type === 'hint' || type === 'solution') {
-    const label = title || (type === 'hint' ? 'Hint' : 'Solution');
+    const label = title || L(type === 'hint' ? 'Hint' : 'Solution');
     return `<details class="reveal reveal-${type}"><summary>${type === 'hint' ? '💡' : '🔓'} ${inline(label)}</summary>` +
       `<div class="reveal-body">${renderBlocks(body, ctx)}</div></details>`;
   }
   const icon = CALLOUTS[type] || '📌';
   const defaultTitle = { tip: 'Tip', note: 'Note', warning: 'Watch out', exercise: 'Exercise', challenge: 'Challenge', info: 'Info', recap: 'Recap' }[type] || type;
-  return `<div class="callout callout-${type}"><div class="callout-title">${icon} ${inline(title || defaultTitle)}</div>` +
+  return `<div class="callout callout-${type}"><div class="callout-title">${icon} ${inline(title || L(defaultTitle))}</div>` +
     `<div class="callout-body">${renderBlocks(body, ctx)}</div></div>`;
 }
 
@@ -353,9 +372,37 @@ function toPlainText(html) {
 }
 
 // ---------- build ----------
-function compileFile(file, extra) {
+// The fenced blocks of a lesson, quizzes left out, for {{code N}} in its translations.
+function fencedBlocks(src) {
+  const blocks = [];
+  const lines = src.replace(/\r\n/g, '\n').split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(/^(\s*)```(\w*)(.*)$/);
+    if (!m) continue;
+    const start = i;
+    while (++i < lines.length && !/^\s*```\s*$/.test(lines[i]));
+    if (m[2] !== 'quiz') blocks.push({ lang: m[2], info: m[3].trim(), lines: lines.slice(start, i + 1) });
+  }
+  return blocks;
+}
+
+function expandIncludes(body, original, file) {
+  if (!original) return body;
+  const blocks = fencedBlocks(fs.readFileSync(original, 'utf8'));
+  return body.replace(/^\{\{code (\d+)(?: "([^"]*)")?\}\}[ \t]*$/gm, (all, n, title) => {
+    const b = blocks[n - 1];
+    if (!b) { warnings.push(`${path.relative(__dirname, file)}: {{code ${n}}} but the original has ${blocks.length} code blocks`); return ''; }
+    const lines = [...b.lines];
+    if (title !== undefined) lines[0] = lines[0].replace(/^(\s*```\w*).*$/, `$1 ${title}`);
+    return lines.join('\n');
+  });
+}
+
+function compileFile(file, extra, original = null) {
   const src = fs.readFileSync(file, 'utf8');
-  const { meta, body } = parseFrontmatter(src);
+  const parsed = parseFrontmatter(src);
+  const meta = parsed.meta;
+  const body = expandIncludes(parsed.body, original, file);
   const ctx = { file: path.relative(__dirname, file), outline: [], taskCount: 0 };
   const html = renderBlocks(body, ctx);
   if (!meta.title) warnings.push(`${ctx.file}: missing "title" in frontmatter`);
@@ -373,31 +420,55 @@ function compileFile(file, extra) {
   };
 }
 
-function buildProgram(meta) {
+// locale 'en' builds the program as written; another locale builds its translation, with the same ids
+// (so progress is shared) and the original wherever a translation is missing.
+function buildProgram(meta, locale = 'en') {
   const dir = path.join(CONTENT_DIR, meta.folder);
   const curriculum = JSON.parse(fs.readFileSync(path.join(dir, 'curriculum.json'), 'utf8'));
-  const data = { ...meta, phases: [], modules: {}, items: {}, order: [] };
+  const tr = locale === 'en' ? null : (() => {
+    const f = path.join(dir, `curriculum.${locale}.json`);
+    if (!fs.existsSync(f)) { warnings.push(`${meta.id}: no curriculum.${locale}.json`); return { phases: [], modules: {} }; }
+    return JSON.parse(fs.readFileSync(f, 'utf8'));
+  })();
+  const { i18n, locales, ...base } = meta;
+  const data = { ...base, ...(tr ? i18n?.[locale] : null), locale, dir: RTL.has(locale) ? 'rtl' : 'ltr', phases: [], modules: {}, items: {}, order: [] };
+  if (tr) data.home = { ...meta.home, ...(i18n?.[locale]?.home || {}) };
   MATH = !!meta.math;
+  LOCALE = locale;
+  let missing = 0;
+  const compile = (modDir, f, extra) => {
+    const orig = path.join(modDir, f);
+    if (!tr) return compileFile(orig, extra);
+    const t = path.join(modDir, f.replace(/\.md$/, `.${locale}.md`));
+    if (fs.existsSync(t)) return compileFile(t, extra, orig);
+    missing++;
+    LOCALE = 'en';                              // the original keeps its own labels and anchors
+    const item = { ...compileFile(orig, extra), untranslated: true };
+    LOCALE = locale;
+    return item;
+  };
 
   curriculum.phases.forEach((phase, pi) => {
-    const p = { title: phase.title, description: phase.description, modules: [] };
+    const tp = tr?.phases?.[pi] || {};
+    const p = { title: tp.title || phase.title, description: tp.description || phase.description, modules: [] };
     for (const mod of phase.modules) {
       const modDir = path.join(dir, mod.folder);
       const slug = stripNum(mod.folder);
       if (!fs.existsSync(modDir)) { warnings.push(`${meta.id}: missing module folder: ${mod.folder}`); continue; }
-      const m = { slug, title: mod.title, icon: mod.icon, description: mod.description, phase: pi, lessons: [], project: null };
+      const tm = tr?.modules?.[mod.folder] || {};
+      const m = { slug, title: tm.title || mod.title, icon: mod.icon, description: tm.description || mod.description, phase: pi, lessons: [], project: null };
 
-      const files = fs.readdirSync(modDir).filter((f) => f.endsWith('.md')).sort();
+      const files = fs.readdirSync(modDir).filter((f) => f.endsWith('.md') && !/\.[a-z]{2}\.md$/.test(f)).sort();
       for (const f of files) {
         if (f === 'project.md') continue;
         const id = `${slug}/${stripNum(f.replace(/\.md$/, ''))}`;
-        data.items[id] = compileFile(path.join(modDir, f), { id, type: 'lesson', module: slug });
+        data.items[id] = compile(modDir, f, { id, type: 'lesson', module: slug });
         m.lessons.push(id);
         data.order.push(id);
       }
       if (files.includes('project.md')) {
         const id = `${slug}/project`;
-        data.items[id] = compileFile(path.join(modDir, 'project.md'), { id, type: 'project', module: slug });
+        data.items[id] = compile(modDir, 'project.md', { id, type: 'project', module: slug });
         m.project = id;
         data.order.push(id);
       }
@@ -406,6 +477,8 @@ function buildProgram(meta) {
     }
     data.phases.push(p);
   });
+  LOCALE = 'en';
+  if (missing) warnings.push(`${meta.id} (${locale}): ${missing} of ${data.order.length} lessons and projects aren't translated yet`);
   return data;
 }
 
@@ -415,6 +488,12 @@ function build() {
   for (const meta of programs) {
     const data = buildProgram(meta);
     out[meta.id] = data;
+    for (const loc of meta.locales || []) {
+      const t = buildProgram(meta, loc);
+      (data.l10n ||= {})[loc] = t;
+      const n = t.order.filter((x) => !t.items[x].untranslated).length;
+      console.log(`  ↳ ${loc}: ${n}/${t.order.length} translated`);
+    }
     const lessons = Object.values(data.items).filter((x) => x.type === 'lesson').length;
     const projects = Object.values(data.items).filter((x) => x.type === 'project').length;
     console.log(`✔ ${meta.name}: ${Object.keys(data.modules).length} modules, ${lessons} lessons, ${projects} projects`);
