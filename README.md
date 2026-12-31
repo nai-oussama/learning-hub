@@ -1,14 +1,15 @@
 # Pathways
 
-One site, three complete self-paced programs. Learners choose which one to follow on the home page, and can switch at any time.
+One site, four complete self-paced programs. Learners choose which one to follow on the home page, and can switch at any time.
 
 | Program | Track | Content |
 |---|---|---|
 | **WebDev Path** | Web development: HTML → CSS → JavaScript → Git → Node.js → Express → SQL → auth → React → deployment | 13 modules · 66 lessons · 13 projects |
 | **Gradient** | AI engineering: Python → NumPy/pandas → math for ML → machine learning → neural networks → PyTorch → transformers → LLM apps → deployment | 12 modules · 55 lessons · 12 projects |
 | **Big O** | Data structures & algorithms in Python, C, C++, Java and JavaScript: complexity → recursion → arrays & strings → hashing → linked lists → stacks & queues → sorting & binary search → trees → heaps & tries → graphs → dynamic programming → greedy, backtracking & bits → interviews | 14 modules · 64 lessons (incl. 14 problem sets with 88 easy/medium/hard problems, each testable in all five languages) · 14 projects |
+| **Hardened** | Web security: HTTP & the browser's security model → XSS & CSP → SQL, command & template injection → authentication, sessions, JWTs & CSRF → access control & business logic → SSRF, uploads, XXE & deserialization → API & GraphQL security → client-side & supply-chain attacks → secure development → bug bounties & reporting | 12 modules · 42 lessons · 12 hands-on labs |
 
-Each program keeps its own look (WebDev Path: cobalt and amber; Gradient: teal and violet; Big O: berry and cyan), its own playgrounds (HTML/CSS/JS, real SQLite and React for web; real Python with NumPy, pandas, matplotlib and scikit-learn for AI and algorithms), and its own progress, notes and saved code.
+Each program keeps its own look (WebDev Path: cobalt and amber; Gradient: teal and violet; Big O: berry and cyan; Hardened: signal orange and indigo), its own playgrounds (HTML/CSS/JS, real SQLite and React for web and security, where every attack demo runs in a sandboxed iframe; real Python with NumPy, pandas, matplotlib and scikit-learn for AI and algorithms), and its own progress, notes and saved code.
 
 ## Run it
 
@@ -52,6 +53,7 @@ content/
   web/                   WebDev Path: curriculum.json + one folder per module
   ai/                    Gradient:    curriculum.json + one folder per module
   dsa/                   Big O:       curriculum.json + one folder per module
+  sec/                   Hardened:    curriculum.json + one folder per module
 ```
 
 ## Routes

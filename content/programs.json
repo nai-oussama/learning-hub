@@ -120,6 +120,46 @@
         "footer": "understand → brute force → optimize → test ↻"
       },
       "sandbox": "python"
+    },
+    {
+      "id": "sec",
+      "folder": "sec",
+      "name": "Hardened",
+      "track": "Web Security",
+      "icon": "🛡️",
+      "tagline": "From your first HTTP request to finding, exploiting and fixing real vulnerabilities.",
+      "picker_prompt": "$ curl -i https://target.lab",
+      "math": false,
+      "home": {
+        "prompt": "<span>$</span> curl -i https://target.lab --authorized",
+        "title": "Think like an <em>attacker</em>.<br>Build like a defender.",
+        "lead": "Learn web security from scratch: how HTTP, cookies and the browser's security model really work, then XSS, SQL and command injection, broken authentication, sessions and CSRF, access control, SSRF, API and client-side attacks, and the habits that keep a codebase secure. Every attack comes with a live, sandboxed demo and the fix that stops it, and every module ends with a hands-on lab on software you're allowed to break.",
+        "loop_sub": "The same loop penetration testers and security engineers use: understand the system, break it, fix it, then prove the fix holds.",
+        "loop": [
+          [
+            "📖",
+            "Learn",
+            "Short lessons that explain one vulnerability at a time: why it happens, what an attacker can do with it, and how to spot it."
+          ],
+          [
+            "🧪",
+            "Exploit",
+            "Run the attack yourself in a sandboxed playground or a deliberately vulnerable lab, never against systems you don't own."
+          ],
+          [
+            "🛡️",
+            "Fix",
+            "Every attack ends with the defense: the secure code, the header or the design change that shuts it down for good."
+          ],
+          [
+            "📝",
+            "Report",
+            "Each module ends with a lab: find the bugs, fix them, and write them up the way a professional would."
+          ]
+        ],
+        "footer": "recon → exploit → fix → verify ↻"
+      },
+      "sandbox": "web"
     }
   ]
 }

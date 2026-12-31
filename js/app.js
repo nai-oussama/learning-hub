@@ -1,5 +1,5 @@
 /* =========================================================
-   Pathways — one app, several learning programs (WebDev Path, Gradient, Big O)
+   Pathways — one app, several learning programs (WebDev Path, Gradient, Big O, Hardened)
    Routes (hash based so it works from file://):
      #/                            choose a program
      #/:program                    program home
@@ -478,8 +478,8 @@
       programLink.innerHTML = `<span aria-hidden="true">${C.icon}</span><span class="program-name">${esc(C.name)}</span>`;
       programLink.setAttribute('aria-label', `${C.name} home`);
     }
-    $('#footer-loop').textContent = prog ? C.home.footer : 'three programs · one place to learn';
-    document.title = prog ? `${C.name} · ${C.track} | Pathways` : 'Pathways · Learn web development, AI engineering or algorithms';
+    $('#footer-loop').textContent = prog ? C.home.footer : 'four programs · one place to learn';
+    document.title = prog ? `${C.name} · ${C.track} | Pathways` : 'Pathways · Learn web development, AI engineering, algorithms or web security';
     searchInput.placeholder = prog ? `Search ${C.name}…` : 'Search all lessons…';
   }
 
@@ -594,7 +594,7 @@
       <div class="container picker">
         <header class="picker-head">
           <h1>What do you want to build?</h1>
-          <p class="lead">Three complete programs, from zero to job-ready. Pick one to start. You can switch at any time, and your progress in each is saved separately.</p>
+          <p class="lead">Four complete programs, from zero to job-ready. Pick one to start. You can switch at any time, and your progress in each is saved separately.</p>
         </header>
         <div class="program-grid">${cards}</div>
       </div>`;
@@ -1761,8 +1761,8 @@ print("Python is ready. Edit me and press Ctrl/⌘ + Enter.")`;
   function renderGate() {
     app.innerHTML = `<section class="auth-gate">
       <div class="auth-gate-intro">
-        <h1>Learn web development, AI engineering or algorithms</h1>
-        <p>Three free, self-paced programs: WebDev Path, Gradient and Big O. Sign in or create a free account to start, and your progress, notes and code follow you to any device.</p>
+        <h1>Learn web development, AI engineering, algorithms or web security</h1>
+        <p>Four free, self-paced programs: WebDev Path, Gradient, Big O and Hardened. Sign in or create a free account to start, and your progress, notes and code follow you to any device.</p>
       </div>
       <div class="auth-card" id="auth-card"></div>
     </section>`;

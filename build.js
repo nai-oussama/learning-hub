@@ -20,10 +20,10 @@ const LANG_LABELS = {
   html: 'HTML', css: 'CSS', js: 'JavaScript', javascript: 'JavaScript', jsx: 'JSX',
   python: 'Python', py: 'Python', json: 'JSON', yaml: 'YAML', toml: 'TOML',
   bash: 'Terminal', sh: 'Terminal', sql: 'SQL', text: 'Text', env: '.env', dockerfile: 'Dockerfile',
-  c: 'C', cpp: 'C++', java: 'Java', go: 'Go', rust: 'Rust', csharp: 'C#', kotlin: 'Kotlin',
+  c: 'C', cpp: 'C++', java: 'Java', go: 'Go', http: 'HTTP', php: 'PHP', xml: 'XML', graphql: 'GraphQL', rust: 'Rust', csharp: 'C#', kotlin: 'Kotlin',
 };
 const HLJS_LANG = {
-  jsx: 'javascript', js: 'javascript', py: 'python', sh: 'bash', env: 'bash', text: 'plaintext', toml: 'ini', dockerfile: 'bash',
+  jsx: 'javascript', js: 'javascript', py: 'python', sh: 'bash', env: 'bash', text: 'plaintext', toml: 'ini', dockerfile: 'bash', http: 'plaintext',
 };
 
 // Math ($…$ and $$…$$) is only parsed for programs that opt in, so "$" in other lessons stays literal.

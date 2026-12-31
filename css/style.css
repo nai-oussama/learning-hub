@@ -1,7 +1,7 @@
 /* =========================================================
    Pathways — styles
    A neutral token set for the program picker, and one per program
-   (WebDev Path: cobalt + amber; Gradient: teal + violet; Big O: berry + cyan). A program's tokens apply to
+   (WebDev Path: cobalt + amber; Gradient: teal + violet; Big O: berry + cyan; Hardened: signal orange + indigo). A program's tokens apply to
    [data-program] — set on <html> inside a program, and on each card in the picker.
    ========================================================= */
 
@@ -164,6 +164,46 @@
   --on-accent: #ffffff;
 }
 
+[data-program="sec"] {
+  --bg: #f6f5f2;
+  --bg-elev: #ffffff;
+  --bg-soft: #edebe5;
+  --text: #15140f;
+  --text-soft: #545046;
+  --text-faint: #908b80;
+  --border: #e3e0d8;
+  --primary: #d9480f;
+  --primary-soft: #fde9df;
+  --primary-text: #ffffff;
+  --accent: #4f46e5;
+  --accent-soft: #e9e8fd;
+  --success: #12a150;
+  --success-soft: #e3f6ea;
+  --danger: #e0393e;
+  --danger-soft: #fdeceb;
+  --warning: #b97800;
+  --warning-soft: #fff4dc;
+  --code-bg: #f8f7f4;
+  --code-text: #211f19;
+  --editor-bg: #12110d;
+  --editor-text: #ecebe6;
+  --grid: rgba(21, 20, 15, .06);
+  --shadow: 0 1px 2px rgba(40, 30, 10, .04), 0 8px 24px -10px rgba(40, 30, 10, .12);
+  --shadow-lg: 0 24px 60px -24px rgba(120, 50, 10, .26);
+  /* syntax */
+  --hl-keyword: #4f46e5;
+  --hl-string: #0f8a47;
+  --hl-number: #c2410c;
+  --hl-comment: #908b80;
+  --hl-title: #d9480f;
+  --hl-attr: #a15c00;
+  --hl-tag: #c0267a;
+  color-scheme: light;
+  --font: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --display: 'Chakra Petch', var(--font);
+  --on-accent: #ffffff;
+}
+
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0e0f12;
@@ -294,6 +334,42 @@
     --hl-tag: #c9a6ff;
     color-scheme: dark;
     --on-accent: #06181d;
+  }
+  :root:not([data-theme="light"]) [data-program="sec"],
+  :root[data-program="sec"]:not([data-theme="light"]) {
+    --bg: #0d0c0a;
+    --bg-elev: #161512;
+    --bg-soft: #201e1a;
+    --text: #f0eee8;
+    --text-soft: #b0aca1;
+    --text-faint: #736f66;
+    --border: #2d2a24;
+    --primary: #ff8a4c;
+    --primary-soft: #3a1d0e;
+    --primary-text: #1c0a02;
+    --accent: #8b93ff;
+    --accent-soft: #1e1f45;
+    --success: #3ddc84;
+    --success-soft: #11291c;
+    --danger: #ff7a7a;
+    --danger-soft: #2f1618;
+    --warning: #ffc24d;
+    --warning-soft: #2e2510;
+    --code-bg: #12110e;
+    --code-text: #e8e5dd;
+    --editor-bg: #080806;
+    --grid: rgba(255, 255, 255, .05);
+    --shadow: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 12px 32px -12px rgba(0, 0, 0, .6);
+    --shadow-lg: 0 24px 60px -20px rgba(0, 0, 0, .7);
+    --hl-keyword: #a5abff;
+    --hl-string: #8ee6b0;
+    --hl-number: #ffb57a;
+    --hl-comment: #736f66;
+    --hl-title: #ffa06e;
+    --hl-attr: #ffd479;
+    --hl-tag: #ff9ccf;
+    color-scheme: dark;
+    --on-accent: #0b0c24;
   }
 }
 :root[data-theme="dark"] {
@@ -427,6 +503,43 @@
   --hl-tag: #c9a6ff;
   color-scheme: dark;
   --on-accent: #06181d;
+}
+
+:root[data-theme="dark"] [data-program="sec"],
+:root[data-theme="dark"][data-program="sec"] {
+  --bg: #0d0c0a;
+  --bg-elev: #161512;
+  --bg-soft: #201e1a;
+  --text: #f0eee8;
+  --text-soft: #b0aca1;
+  --text-faint: #736f66;
+  --border: #2d2a24;
+  --primary: #ff8a4c;
+  --primary-soft: #3a1d0e;
+  --primary-text: #1c0a02;
+  --accent: #8b93ff;
+  --accent-soft: #1e1f45;
+  --success: #3ddc84;
+  --success-soft: #11291c;
+  --danger: #ff7a7a;
+  --danger-soft: #2f1618;
+  --warning: #ffc24d;
+  --warning-soft: #2e2510;
+  --code-bg: #12110e;
+  --code-text: #e8e5dd;
+  --editor-bg: #080806;
+  --grid: rgba(255, 255, 255, .05);
+  --shadow: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 12px 32px -12px rgba(0, 0, 0, .6);
+  --shadow-lg: 0 24px 60px -20px rgba(0, 0, 0, .7);
+  --hl-keyword: #a5abff;
+  --hl-string: #8ee6b0;
+  --hl-number: #ffb57a;
+  --hl-comment: #736f66;
+  --hl-title: #ffa06e;
+  --hl-attr: #ffd479;
+  --hl-tag: #ff9ccf;
+  color-scheme: dark;
+  --on-accent: #0b0c24;
 }
 
 /* ---------- base ---------- */
@@ -644,7 +757,7 @@ h1, h2, h3 { font-family: var(--display); font-optical-sizing: auto; }
 .picker-head { max-width: 860px; margin-bottom: 32px; }
 .picker-head h1 { font-size: clamp(34px, 5vw, 60px); line-height: 1.02; letter-spacing: -0.045em; margin: 0 0 14px; }
 .picker-head .lead { font-size: clamp(17px, 2vw, 20px); color: var(--text-soft); margin: 0; line-height: 1.55; }
-.program-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px; }
+.program-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 20px; }
 
 /* each card wears its own program's tokens, so it sets its own colour, font and surface */
 .program-card {

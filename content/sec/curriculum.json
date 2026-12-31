@@ -1,0 +1,46 @@
+{
+  "phases": [
+    {
+      "title": "Foundations",
+      "description": "The attacker's mindset, the rules that keep you on the right side of the law, your own hacking lab, and the parts of the web every attack is built on.",
+      "modules": [
+        { "folder": "01-getting-started", "title": "Getting Started", "icon": "🧭", "description": "What web security is, ethics and the law, setting up a safe lab with Burp Suite and vulnerable apps, and threat modeling." },
+        { "folder": "02-web-fundamentals", "title": "The Web, Through an Attacker's Eyes", "icon": "🌐", "description": "HTTP in depth, cookies and sessions, the same-origin policy and CORS, and the encodings attackers use to slip past filters." }
+      ]
+    },
+    {
+      "title": "Injection",
+      "description": "The oldest and still most common family of bugs: untrusted data that ends up being treated as code, in the browser, the database or the shell.",
+      "modules": [
+        { "folder": "03-xss", "title": "Cross-Site Scripting (XSS)", "icon": "⚡", "description": "Reflected, stored and DOM-based XSS, sources and sinks, context-aware output encoding, and Content Security Policy." },
+        { "folder": "04-injection", "title": "SQL, Command & Template Injection", "icon": "💉", "description": "SQL injection and blind SQLi, OS command injection, server-side template injection and NoSQL injection, and the fixes that end them." }
+      ]
+    },
+    {
+      "title": "Identity & Access",
+      "description": "Who are you, and what are you allowed to do? The bugs that let attackers log in as someone else or reach data that isn't theirs.",
+      "modules": [
+        { "folder": "05-authentication", "title": "Authentication", "icon": "🔑", "description": "Storing passwords, attacks on login forms, MFA and password-reset flaws, and OAuth and OpenID Connect pitfalls." },
+        { "folder": "06-sessions-csrf", "title": "Sessions, JWTs & CSRF", "icon": "🍪", "description": "Session management done right, attacks on JSON Web Tokens, and cross-site request forgery." },
+        { "folder": "07-access-control", "title": "Access Control", "icon": "🚪", "description": "IDOR, vertical and horizontal privilege escalation, mass assignment, and business-logic flaws." }
+      ]
+    },
+    {
+      "title": "Server-Side & APIs",
+      "description": "Making the server do the attacker's work: fetching internal URLs, reading files, parsing hostile input, and APIs that trust too much.",
+      "modules": [
+        { "folder": "08-server-side", "title": "Server-Side Attacks", "icon": "🖥️", "description": "Server-side request forgery, path traversal, file upload flaws, XXE and insecure deserialization." },
+        { "folder": "09-api-security", "title": "API Security", "icon": "🔌", "description": "The OWASP API Top 10, GraphQL-specific attacks, rate limiting and abuse prevention." }
+      ]
+    },
+    {
+      "title": "Client Side & Shipping Securely",
+      "description": "Attacks that live in the browser and the supply chain, the practices that keep a whole team's code secure, and how to turn these skills into a career.",
+      "modules": [
+        { "folder": "10-client-side", "title": "Client-Side Attacks", "icon": "🧩", "description": "Clickjacking, open redirects, postMessage bugs, prototype pollution, and supply-chain attacks on your dependencies." },
+        { "folder": "11-secure-development", "title": "Secure Development", "icon": "🛡️", "description": "Security headers, secrets and dependency management, logging and incident response, and security testing in CI." },
+        { "folder": "12-careers", "title": "Bug Bounties & Beyond", "icon": "🚀", "description": "Responsible disclosure and bug bounty programs, writing reports people act on, CTFs, certifications and a final assessment." }
+      ]
+    }
+  ]
+}
