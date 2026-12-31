@@ -160,6 +160,46 @@
         "footer": "recon → exploit → fix → verify ↻"
       },
       "sandbox": "web"
+    },
+    {
+      "id": "agents",
+      "folder": "agents",
+      "name": "Agentic",
+      "track": "Agentic AI",
+      "icon": "🤖",
+      "tagline": "From your first API call to shipping reliable AI agents.",
+      "picker_prompt": "while not done: think() → act()",
+      "math": false,
+      "home": {
+        "prompt": "<span>&gt;</span> agent.run(goal, tools=[…])",
+        "title": "From one prompt<br>to agents that <em>get things done</em>.",
+        "lead": "Learn to build AI agents from scratch: how language models work for builders, prompting, structured output, tool use and the agent loop, workflow patterns, context and memory, MCP, coding and computer-use agents, multi-agent systems, evals, safety and shipping to production. Every idea runs in Python right in the lesson, and every module ends with an agent you build yourself.",
+        "loop_sub": "The same loop the agents themselves run: gather context, take an action, check the result, repeat until the goal is met.",
+        "loop": [
+          [
+            "📖",
+            "Learn",
+            "Short lessons that explain one building block at a time, with the real API code and the reasons behind each design choice."
+          ],
+          [
+            "🐍",
+            "Run",
+            "Edit and run Python in the lesson: agent loops, tools and evals against a scripted model, so you can see every step without an API key."
+          ],
+          [
+            "🧪",
+            "Measure",
+            "Agents are only as good as your evals. You'll test what you build, trace what it did, and find out where it fails."
+          ],
+          [
+            "🛠️",
+            "Build",
+            "Each module ends with a project: a real agent you build on your own machine with a real model and push to GitHub."
+          ]
+        ],
+        "footer": "gather context → act → verify → repeat ↻"
+      },
+      "sandbox": "python"
     }
   ]
 }

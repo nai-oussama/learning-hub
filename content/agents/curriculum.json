@@ -1,0 +1,40 @@
+{
+  "phases": [
+    {
+      "title": "Foundations",
+      "description": "What agents are and when you need one, how language models behave from a builder's point of view, and how to talk to them reliably.",
+      "modules": [
+        { "folder": "01-getting-started", "title": "Getting Started", "icon": "🧭", "description": "Workflows vs. agents, how LLMs work for builders (tokens, context, sampling, cost), and setting up your first API call." },
+        { "folder": "02-prompting", "title": "Prompting & Structured Output", "icon": "✍️", "description": "Messages and system prompts, prompting for agents, and getting reliable JSON out of a model with schemas." }
+      ]
+    },
+    {
+      "title": "Building Blocks",
+      "description": "The pieces every agent is made of: tools, the loop that calls them, the workflow patterns around them, and the context and memory they run on.",
+      "modules": [
+        { "folder": "03-tool-use", "title": "Tool Use & the Agent Loop", "icon": "🔧", "description": "How tool calling works, designing tools a model can use well, writing the agent loop yourself, and handling errors and limits." },
+        { "folder": "04-workflows", "title": "Workflow Patterns", "icon": "🔀", "description": "Prompt chaining, routing, parallelization, orchestrator-workers and evaluator-optimizer: the patterns that beat a free-roaming agent." },
+        { "folder": "05-context-memory", "title": "Context & Memory", "icon": "🧠", "description": "Context engineering, retrieval and agentic search, compaction, and memory that lasts between sessions." }
+      ]
+    },
+    {
+      "title": "Real Agents",
+      "description": "Connect agents to the world with MCP, give them a computer to work on, and split big jobs across several agents.",
+      "modules": [
+        { "folder": "06-mcp", "title": "Model Context Protocol", "icon": "🔌", "description": "What MCP is, building your own MCP server, and connecting agents to MCP servers." },
+        { "folder": "07-computer-agents", "title": "Coding & Computer-Use Agents", "icon": "💻", "description": "Code execution and sandboxes, how coding agents work, and agents that use browsers and desktops." },
+        { "folder": "08-multi-agent", "title": "Multi-Agent Systems", "icon": "🕸️", "description": "Subagents, orchestration patterns, handoffs, and when a single agent is the better choice." }
+      ]
+    },
+    {
+      "title": "Production",
+      "description": "The frameworks and hosting options, and what separates a demo from an agent people can rely on: evals, observability, safety, cost and reliability.",
+      "modules": [
+        { "folder": "09-frameworks", "title": "Frameworks & Hosting", "icon": "🏗️", "description": "SDK tool runners, agent SDKs, managed agent platforms, and durable execution for long-running work." },
+        { "folder": "10-evals", "title": "Evals & Observability", "icon": "📏", "description": "Why agents need evals, building eval sets and graders, LLM-as-judge, and tracing what your agent actually did." },
+        { "folder": "11-safety", "title": "Agent Safety & Security", "icon": "🛡️", "description": "Prompt injection, permissions and human-in-the-loop approval, sandboxing and guardrails." },
+        { "folder": "12-production", "title": "Shipping Agents", "icon": "🚀", "description": "Cost and latency, reliability and error recovery, streaming UX and deployment, and a capstone agent." }
+      ]
+    }
+  ]
+}
